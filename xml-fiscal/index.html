@@ -103,7 +103,7 @@ footer{color:var(--mut);font-size:13px}
 </div></nav>
 
 <header class="band phead"><div class="wrap">
-  <div class="ph"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span><div><div class="eyebrow">NF-e e NFC-e para planilha</div><h1>XML Fiscal: <span style="white-space:nowrap">NF-e</span> para Excel</h1><p class="lede">Junte os XMLs de NF-e e NFC-e numa planilha com as notas, os itens e todos os impostos, incluindo IBS e CBS da Reforma Tributária.</p></div></div>
+  <div class="ph"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span><div><div class="eyebrow">NF-e, NFC-e e NFS-e para planilha</div><h1>XML Fiscal: notas para Excel</h1><p class="lede">Junte os XMLs de NF-e, NFC-e e NFS-e nacional numa planilha com as notas, os itens e todos os impostos, incluindo ISS, retenções, IBS e CBS da Reforma Tributária.</p></div></div>
   <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os XMLs são lidos no seu navegador e não são enviados para nenhum servidor.</div>
   <ol class="how3" aria-label="Como funciona"><li><span class="n">1</span><div><b>Arraste os XMLs ou um .zip</b><small>notas e eventos de cancelamento</small></div></li><li><span class="n">2</span><div><b>Confira o resumo</b><small>quantidade de notas, valores e alertas</small></div></li><li><span class="n">3</span><div><b>Baixe o Excel</b><small>abas de notas, itens e impostos</small></div></li></ol>
 </div></header>
@@ -122,7 +122,8 @@ footer{color:var(--mut);font-size:13px}
         <li><b>Resumo:</b> totais do lote e totais por CFOP.</li>
         <li><b>Notas:</b> uma linha por nota, com emitente, destinatário, protocolo e os totais.</li>
         <li><b>Itens:</b> uma linha por item, com NCM, CFOP e ICMS, ST, IPI, PIS, COFINS, IBS, CBS e IS.</li>
-        <li>Notas com <b>evento de cancelamento</b> solto junto aparecem como canceladas.</li>
+        <li><b>NFS-e:</b> uma linha por nota de serviço nacional, com prestador, tomador, ISS, retenções, PIS, COFINS, IBS e CBS.</li>
+        <li>Notas com <b>evento de cancelamento</b> solto junto aparecem como canceladas; NFS-e substituídas são reconhecidas pela nota substituta.</li>
       </ul>
     </div>
     <div class="status" id="status">Nenhum arquivo ainda.</div>
@@ -148,11 +149,12 @@ footer{color:var(--mut);font-size:13px}
     <button role="tab" aria-selected="true" data-t="notas">Notas</button>
     <button role="tab" aria-selected="false" data-t="itens">Itens</button>
     <button role="tab" aria-selected="false" data-t="cfop">Por CFOP</button>
+    <button role="tab" aria-selected="false" data-t="nfse" hidden>NFS-e</button>
   </div>
   <div id="view"><div class="noitems">As notas que você soltar aparecem aqui.</div></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Leitura conforme o leiaute da NF-e 4.00, com o grupo IBS/CBS da Reforma Tributária (NT 2025.002). Confira sempre os valores com os documentos originais.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Leitura conforme o leiaute da NF-e 4.00 e da NFS-e nacional 1.01, com o grupo IBS/CBS da Reforma Tributária (NT 2025.002 e NT 004 da NFS-e). A NFS-e de layout municipal (ex.: São Paulo) não é lida. Confira sempre os valores com os documentos originais.</div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="../assets/jszip.min.js"></script>
@@ -163,6 +165,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const fmtDoc=d=>!d?'':d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):d.length===11?d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4'):d;
+const pct=v=>v==null?'':(+v).toLocaleString('pt-BR',{maximumFractionDigits:4})+'%';
 const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3500)};
 
@@ -174,7 +177,7 @@ const t=(el,name)=>desc(el,name)?.textContent?.trim()||'';
 const n=(el,name)=>{const v=t(el,name);return v===''?null:parseFloat(v)};
 const path=(el,...names)=>{let c=el;for(const x of names){c=kid(c,x);if(!c)return null}return c};
 
-let notes=[],events=[],bad=[],tab='notas';
+let notes=[],events=[],bad=[],nfses=[],evNfse=[],tab='notas';
 const CANCEL='110111',CANCEL_SUBST='110112';
 
 function parseFile(name,xml){
@@ -182,6 +185,14 @@ function parseFile(name,xml){
   if(d.getElementsByTagName('parsererror').length){bad.push({name,why:'Não é um XML válido.'});return}
   // evento (procEventoNFe, evento ou retEvento)
   const infEv=desc(d,'infEvento');
+  if(infEv&&desc(infEv,'chNFSe')){
+    const ch=t(infEv,'chNFSe'),cod=['e101101','e105102','e105104','e101103','e105105'].find(c=>desc(infEv,c));
+    if(cod==='e101101'||cod==='e105104')evNfse.push({ch,tipo:'Cancelada',name});
+    else if(cod==='e105102')evNfse.push({ch,tipo:'Substituída',sub:t(infEv,'chSubstituta'),name});
+    else bad.push({name,why:'Evento de NFS-e que não muda a situação da nota.',info:true});
+    return;
+  }
+  if(desc(d,'infNFSe')){parseNfse(d,name);return}
   if(infEv&&!desc(d,'infNFe')){
     const tp=t(infEv,'tpEvento'),ch=t(infEv,'chNFe');
     if(tp===CANCEL||tp===CANCEL_SUBST){if(!events.some(e=>e.ch===ch))events.push({ch,tp,dh:t(infEv,'dhEvento'),name})}
@@ -192,7 +203,7 @@ function parseFile(name,xml){
   if(!inf){
     if(desc(d,'resNFe'))bad.push({name,why:'É só o resumo da NF-e (resNFe), sem itens nem impostos. Baixe o XML completo da nota.'});
     else if(desc(d,'infCte'))bad.push({name,why:'É um CT-e. Esta ferramenta lê NF-e e NFC-e.'});
-    else if(desc(d,'infNFSe')||desc(d,'infDPS'))bad.push({name,why:'É uma NFS-e. Use o Gerador de DANFSe.'});
+    else if(desc(d,'infDPS'))bad.push({name,why:'É só a DPS (o pedido), não a NFS-e gerada. Baixe o XML da NFS-e no Emissor Nacional.'});
     else if(desc(d,'ChaveNFe')&&desc(d,'CodigoVerificacao'))bad.push({name,why:'É uma NFS-e da Prefeitura de São Paulo (layout municipal), não uma NF-e.'});
     else bad.push({name,why:'Não é o XML de uma NF-e.'});
     return;
@@ -232,6 +243,29 @@ function parseFile(name,xml){
   notes.push(note);
 }
 
+function parseNfse(d,name){
+  const inf=desc(d,'infNFSe'),dps=desc(inf,'infDPS'),emit=kid(inf,'emit'),vN=kid(inf,'valores'),toma=kid(dps,'toma');
+  const vD=kid(dps,'valores'),trib=kid(vD,'trib'),tMun=kid(trib,'tribMun'),tFed=kid(trib,'tribFed'),pc=kid(tFed,'piscofins');
+  const ib=kid(inf,'IBSCBS'),ibv=kid(ib,'valores'),tot=kid(ib,'totCIBS'),ibd=kid(dps,'IBSCBS'),serv=kid(dps,'serv'),cs=kid(serv,'cServ');
+  const chave=(inf.getAttribute('Id')||'').replace(/\D/g,'');
+  if(nfses.some(x=>x.chave===chave)){bad.push({name,why:'NFS-e repetida: já está na lista.',info:true});return}
+  const num=(el,k)=>{const v=t(el,k);return v===''?null:parseFloat(v)};
+  const ret={'1':'Não retido','2':'Retido pelo tomador','3':'Retido pelo intermediário'}[t(tMun,'tpRetISSQN')]||'';
+  nfses.push({chave,arquivo:name,nNFSe:t(inf,'nNFSe'),nDFSe:t(inf,'nDFSe'),cStat:t(inf,'cStat'),dhProc:t(inf,'dhProc'),dhEmi:t(dps,'dhEmi'),dCompet:t(dps,'dCompet'),serie:t(dps,'serie'),nDPS:t(dps,'nDPS'),
+    emitDoc:t(emit,'CNPJ')||t(emit,'CPF'),emitNome:t(emit,'xNome'),emitIM:t(emit,'IM'),emitUF:t(kid(emit,'enderNac'),'UF'),emitMun:t(inf,'xLocEmi'),
+    tomaDoc:t(toma,'CNPJ')||t(toma,'CPF')||t(toma,'NIF'),tomaNome:t(toma,'xNome'),
+    locPrest:t(inf,'xLocPrestacao'),locIncid:t(inf,'xLocIncid'),cTribNac:t(cs,'cTribNac'),xTribNac:t(inf,'xTribNac'),cNBS:t(cs,'cNBS'),xDescServ:t(cs,'xDescServ'),
+    chSubstda:t(kid(dps,'subst'),'chSubstda'),
+    vServ:num(kid(vD,'vServPrest'),'vServ'),vDescIncond:num(kid(vD,'vDescCondIncond'),'vDescIncond'),vDescCond:num(kid(vD,'vDescCondIncond'),'vDescCond'),
+    vBCISS:num(vN,'vBC'),pISS:num(vN,'pAliqAplic'),vISS:num(vN,'vISSQN'),retISS:ret,vISSRet:t(tMun,'tpRetISSQN')>'1'?num(vN,'vISSQN'):0,
+    vPIS:num(pc,'vPis'),vCOFINS:num(pc,'vCofins'),retPisCofins:t(pc,'tpRetPisCofins'),vRetCP:num(tFed,'vRetCP'),vRetIRRF:num(tFed,'vRetIRRF'),vRetCSLL:num(tFed,'vRetCSLL'),
+    vTotalRet:num(vN,'vTotalRet'),vLiq:num(vN,'vLiq'),
+    cstIBSCBS:t(ibd,'CST'),cClassTrib:t(ibd,'cClassTrib'),vBCIBSCBS:num(ibv,'vBC'),pIBSUF:num(kid(ibv,'uf'),'pAliqEfetUF'),pIBSMun:num(kid(ibv,'mun'),'pAliqEfetMun'),pCBS:num(kid(ibv,'fed'),'pAliqEfetCBS'),
+    vIBSUF:num(tot,'vIBSUF'),vIBSMun:num(tot,'vIBSMun'),vIBS:num(tot,'vIBSTot'),vCBS:num(tot,'vCBS')});
+}
+function linkNfse(){for(const x of nfses){const e=evNfse.find(e=>e.ch===x.chave);const s=nfses.find(y=>y.chSubstda===x.chave);x.cancel=e?.tipo==='Cancelada'?e:null;x.subst=!x.cancel&&(e?.tipo==='Substituída'||s)?(s?.chave||e?.sub||true):null}}
+const sitS=x=>x.cancel?'Cancelada':x.subst?'Substituída':x.chSubstda?'Substituta':'Normal';
+const countedS=()=>$('skipcan').checked?nfses.filter(x=>!x.cancel&&!x.subst):nfses;
 const sit=x=>x.cancel?'Cancelada':x.cStat&&!['100','150'].includes(x.cStat)?`cStat ${x.cStat}`:x.nProt?'Autorizada':'Sem protocolo';
 function link(){for(const x of notes){const e=events.find(e=>e.ch===x.chave);x.cancel=e||null}}
 const counted=()=>$('skipcan').checked?notes.filter(x=>!x.cancel):notes;
@@ -249,15 +283,19 @@ function byCfop(){
 }
 
 function render(){
-  link();
-  const c=counted(),nItens=notes.reduce((s,x)=>s+x.itens.length,0),nCan=notes.filter(x=>x.cancel).length;
-  $('tvnf').textContent=brl(sum(c,'vNF'));
-  $('tcount').textContent=`${notes.length} nota${notes.length!==1?'s':''} · ${nItens} ite${nItens!==1?'ns':'m'}${nCan?` · ${nCan} cancelada${nCan>1?'s':''}`:''}`;
-  const T=[['Produtos','vProd'],['ICMS','vICMS'],['ICMS-ST','vST'],['IPI','vIPI'],['PIS','vPIS'],['COFINS','vCOFINS'],['IBS','vIBS',1],['CBS','vCBS',1],['IS','vIS',1]];
-  $('tax').innerHTML=T.map(([l,k,nw])=>`<div class="${nw?'new':''}"><span>${l}</span><b>${brl(sum(c,k))}</b></div>`).join('');
-  $('dl').disabled=!notes.length;$('clear').disabled=!notes.length&&!events.length&&!bad.length;
-  $('status').textContent=notes.length||events.length||bad.length?`${notes.length} nota${notes.length!==1?'s':''}, ${events.length} evento${events.length!==1?'s':''} de cancelamento${bad.filter(b=>!b.info).length?`, ${bad.filter(b=>!b.info).length} arquivo(s) com problema`:''}.`:'Nenhum arquivo ainda.';
-  const orphan=events.filter(e=>!notes.some(x=>x.chave===e.ch));
+  link();linkNfse();
+  const c=counted(),cs=countedS(),nItens=notes.reduce((s,x)=>s+x.itens.length,0),nCan=notes.filter(x=>x.cancel).length+nfses.filter(x=>x.cancel||x.subst).length;
+  $('tvnf').textContent=brl(r2(sum(c,'vNF')+sum(cs,'vServ')));
+  const pl=(q,a,b)=>`${q} ${q===1?a:b}`;
+  $('tcount').textContent=[notes.length||!nfses.length?pl(notes.length,'NF-e','NF-e')+` · ${pl(nItens,'item','itens')}`:'',nfses.length?pl(nfses.length,'NFS-e','NFS-e'):'',nCan?pl(nCan,'cancelada ou substituída','canceladas ou substituídas'):''].filter(Boolean).join(' · ');
+  const T=[['Produtos','vProd'],['Serviços','vServ',0,1],['ICMS','vICMS'],['ICMS-ST','vST'],['IPI','vIPI'],['ISS','vISS',0,1],['PIS','vPIS',0,2],['COFINS','vCOFINS',0,2],['IBS','vIBS',1,2],['CBS','vCBS',1,2],['IS','vIS',1]];
+  const temN=notes.length>0||!nfses.length,temS=nfses.length>0;
+  $('tax').innerHTML=T.filter(([l,k,nw,src])=>src===2||(src===1?temS:temN)).map(([l,k,nw,src])=>`<div class="${nw?'new':''}"><span>${l}</span><b>${brl(r2((src===1?0:sum(c,k))+(src?sum(cs,k):0)))}</b></div>`).join('');
+  $('dl').disabled=!notes.length&&!nfses.length;$('clear').disabled=!notes.length&&!events.length&&!bad.length&&!nfses.length&&!evNfse.length;
+  const tabN=document.querySelector('[data-t="nfse"]');tabN.hidden=!nfses.length;
+  if(nfses.length&&!notes.length&&tab!=='nfse'){tab='nfse';for(const x of tabN.parentElement.children)x.setAttribute('aria-selected',x===tabN)}
+  $('status').textContent=notes.length||events.length||bad.length||nfses.length?`${notes.length} NF-e, ${nfses.length} NFS-e, ${events.length+evNfse.length} evento${events.length+evNfse.length!==1?'s':''} de cancelamento${bad.filter(b=>!b.info).length?`, ${bad.filter(b=>!b.info).length} arquivo(s) com problema`:''}.`:'Nenhum arquivo ainda.';
+  const orphan=events.filter(e=>!notes.some(x=>x.chave===e.ch)).concat(evNfse.filter(e=>!nfses.some(x=>x.chave===e.ch)));
   const w=[];
   if(bad.length)w.push(`<b>${bad.length} arquivo${bad.length>1?'s':''} fora da planilha:</b> `+bad.slice(0,8).map(b=>`${esc(b.name)} (${esc(b.why)})`).join('; ')+(bad.length>8?` e mais ${bad.length-8}.`:''));
   if(orphan.length)w.push(`<b>${orphan.length} evento${orphan.length>1?'s':''} de cancelamento sem a nota no lote</b>: solte o XML da nota para aplicar.`);
@@ -267,8 +305,20 @@ function render(){
 
 const LIM=300;
 function view(){
-  if(!notes.length){$('view').innerHTML='<div class="noitems">As notas que você soltar aparecem aqui.</div>';return}
+  if(!notes.length&&!nfses.length){$('view').innerHTML='<div class="noitems">As notas que você soltar aparecem aqui.</div>';return}
   let h='';
+  if(tab==='nfse'){
+    const rows=nfses.slice(0,LIM);
+    h=`<div class="scroll"><table><thead><tr><th>Nº NFS-e</th><th>Emissão</th><th>Prestador</th><th>Tomador</th><th>Serviço</th><th class="n">Valor do serviço</th><th class="n">ISS</th><th class="n">PIS/COFINS</th><th class="n">IBS + CBS</th><th>Situação</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.cancel||x.subst?'cx':''}">
+      <td>${esc(x.nNFSe)}<small>DPS ${esc(x.serie)}/${esc(x.nDPS)}</small></td><td>${esc(fmtDate(x.dhEmi||x.dhProc))}<small>compet. ${esc(fmtDate(x.dCompet))}</small></td>
+      <td>${esc(x.emitNome)}<small>${esc(fmtDoc(x.emitDoc))} · ${esc(x.emitMun)}</small></td><td>${esc(x.tomaNome||'—')}<small>${esc(fmtDoc(x.tomaDoc))}</small></td>
+      <td>${esc(x.cTribNac)}<small>NBS ${esc(x.cNBS||'—')} · ${esc(x.locIncid)}</small></td>
+      <td class="n">${brl(x.vServ)}</td><td class="n">${brl(x.vISS)}<small>${pct(x.pISS)} · ${esc(x.retISS)}</small></td><td class="n">${brl((x.vPIS||0)+(x.vCOFINS||0))}</td><td class="n">${brl((x.vIBS||0)+(x.vCBS||0))}</td>
+      <td>${x.cancel?'<span class="pill can">Cancelada</span>':x.subst?'<span class="pill can">Substituída</span>':`<span class="pill ok">${esc(sitS(x))}</span>`}</td></tr>`).join('')}</tbody></table></div>`;
+    if(nfses.length>LIM)h+=`<div class="more">Mostrando ${LIM} de ${nfses.length} NFS-e. A planilha traz todas.</div>`;
+    $('view').innerHTML=h;return;
+  }
+  if(!notes.length){$('view').innerHTML='<div class="noitems">Nenhuma NF-e no lote. As NFS-e estão na aba NFS-e.</div>';return}
   if(tab==='notas'){
     const rows=notes.slice(0,LIM);
     h=`<div class="scroll"><table><thead><tr><th>Nº / série</th><th>Emissão</th><th>Tipo</th><th>Emitente</th><th>Destinatário</th><th class="n">Valor da nota</th><th class="n">ICMS</th><th class="n">IBS + CBS</th><th>Situação</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.cancel?'cx':''}">
@@ -366,7 +416,7 @@ async function excel(){
     ['BC ICMS-ST','vBCST',14,MONEY],['ICMS-ST','vST',13,MONEY],['FCP-ST','vFCPST',11,MONEY],['II','vII',11,MONEY],['IPI','vIPI',13,MONEY],['IPI devolvido','vIPIDevol',12,MONEY],
     ['PIS','vPIS',12,MONEY],['COFINS','vCOFINS',12,MONEY],['BC IBS/CBS','vBCIBSCBS',14,MONEY],['IBS UF','vIBSUF',12,MONEY],['IBS Mun.','vIBSMun',12,MONEY],['IBS total','vIBS',12,MONEY],
     ['CBS','vCBS',12,MONEY],['IS','vIS',11,MONEY],['Tributos aprox.','vTotTrib',13,MONEY],['Arquivo','arquivo',30]];
-  sheet(wb,'Notas',N,notes.map(x=>({...x,serie:num(x.serie),nNF:num(x.nNF),crt:num(x.crt),dEmi:dt(x.dhEmi),tipo:x.tpNF==='0'?'Entrada':'Saída',emitDoc:fmtDoc(x.emitDoc),destDoc:fmtDoc(x.destDoc),sit:sit(x)})));
+  if(notes.length)sheet(wb,'Notas',N,notes.map(x=>({...x,serie:num(x.serie),nNF:num(x.nNF),crt:num(x.crt),dEmi:dt(x.dhEmi),tipo:x.tpNF==='0'?'Entrada':'Saída',emitDoc:fmtDoc(x.emitDoc),destDoc:fmtDoc(x.destDoc),sit:sit(x)})));
   // Itens
   const I=[['Chave de acesso','chave',47],['Número','nNF',10],['Emissão','dEmi',12,'dd/mm/yyyy'],['Tipo','tipo',9],['Emitente','emitNome',30],['Destinatário','destNome',30],['Situação','sit',13],
     ['Item','nItem',6],['Código','cProd',14],['GTIN','cEAN',15],['Descrição','xProd',40],['NCM','NCM',10],['CEST','CEST',9],['CFOP','CFOP',7],['Unid.','uCom',7],
@@ -378,13 +428,28 @@ async function excel(){
     ['CST COFINS','cstCOFINS',8],['BC COFINS','vBCCOFINS',12,MONEY],['% COFINS','pCOFINS',8,PCT],['COFINS','vCOFINS',11,MONEY],
     ['CST IBS/CBS','cstIBSCBS',8],['cClassTrib','cClassTrib',10],['BC IBS/CBS','vBCIBSCBS',13,MONEY],['% IBS UF','pIBSUF',8,PCT],['IBS UF','vIBSUF',11,MONEY],['% IBS Mun.','pIBSMun',8,PCT],['IBS Mun.','vIBSMun',11,MONEY],['IBS total','vIBS',11,MONEY],
     ['% CBS','pCBS',8,PCT],['CBS','vCBS',11,MONEY],['IS','vIS',10,MONEY],['Tributos aprox.','vTotTrib',12,MONEY]];
-  sheet(wb,'Itens',I,notes.flatMap(x=>x.itens.map(i=>({...i,nItem:num(i.nItem),chave:x.chave,nNF:num(x.nNF),dEmi:dt(x.dhEmi),tipo:x.tpNF==='0'?'Entrada':'Saída',emitNome:x.emitNome,destNome:x.destNome,sit:sit(x)}))));
+  if(notes.length)sheet(wb,'Itens',I,notes.flatMap(x=>x.itens.map(i=>({...i,nItem:num(i.nItem),chave:x.chave,nNF:num(x.nNF),dEmi:dt(x.dhEmi),tipo:x.tpNF==='0'?'Entrada':'Saída',emitNome:x.emitNome,destNome:x.destNome,sit:sit(x)}))));
+  if(nfses.length){
+    const S=[['Chave de acesso','chave',52],['Nº NFS-e','nNFSe',10],['Nº DFS-e','nDFSe',12],['Série DPS','serie',9],['Nº DPS','nDPS',9],['Emissão','dEmi',12,'dd/mm/yyyy'],['Competência','dComp',12,'dd/mm/yyyy'],['Situação','sit',13],
+      ['CNPJ/CPF prestador','emitDoc',20],['Prestador','emitNome',34],['IM prestador','emitIM',12],['Município emissor','emitMun',18],['UF','emitUF',5],
+      ['CNPJ/CPF tomador','tomaDoc',20],['Tomador','tomaNome',34],['Local da prestação','locPrest',18],['Local de incidência','locIncid',18],
+      ['Cód. trib. nacional','cTribNac',10],['Descrição do serviço (nacional)','xTribNac',40],['NBS','cNBS',11],['Discriminação','xDescServ',40],
+      ['Valor do serviço','vServ',15,MONEY],['Desconto incondicionado','vDescIncond',13,MONEY],['Desconto condicionado','vDescCond',13,MONEY],
+      ['BC ISS','vBCISS',14,MONEY],['% ISS','pISS',7,PCT],['ISS','vISS',12,MONEY],['Retenção do ISS','retISS',20],
+      ['PIS','vPIS',12,MONEY],['COFINS','vCOFINS',12,MONEY],['Ret. CP','vRetCP',11,MONEY],['Ret. IRRF','vRetIRRF',11,MONEY],['Ret. CSLL','vRetCSLL',11,MONEY],['Total retido','vTotalRet',12,MONEY],['Valor líquido','vLiq',14,MONEY],
+      ['CST IBS/CBS','cstIBSCBS',8],['cClassTrib','cClassTrib',10],['BC IBS/CBS','vBCIBSCBS',13,MONEY],['% IBS UF','pIBSUF',8,PCT],['IBS UF','vIBSUF',11,MONEY],['% IBS Mun.','pIBSMun',8,PCT],['IBS Mun.','vIBSMun',11,MONEY],['IBS total','vIBS',11,MONEY],['% CBS','pCBS',8,PCT],['CBS','vCBS',11,MONEY],
+      ['Substitui a NFS-e','chSubstda',52],['Arquivo','arquivo',30]];
+    sheet(wb,'NFS-e',S,nfses.map(x=>({...x,nNFSe:num(x.nNFSe),nDFSe:num(x.nDFSe),nDPS:num(x.nDPS),dEmi:dt(x.dhEmi||x.dhProc),dComp:dt(x.dCompet),sit:sitS(x),emitDoc:fmtDoc(x.emitDoc),tomaDoc:fmtDoc(x.tomaDoc)})));
+    const cs=countedS(),r0=rs.addRow([]),rh=rs.addRow(['NFS-e',`${nfses.length} lidas`]);rh.font={bold:true};
+    for(const [l,k] of [['Valor dos serviços','vServ'],['ISS','vISS'],['ISS retido','vISSRet'],['PIS','vPIS'],['COFINS','vCOFINS'],['Retenções federais (CP, IRRF, CSLL)','ret'],['Valor líquido','vLiq'],['IBS','vIBS'],['CBS','vCBS']]){
+      const v=k==='ret'?r2(sum(cs,'vRetCP')+sum(cs,'vRetIRRF')+sum(cs,'vRetCSLL')):sum(cs,k);const r=rs.addRow([l,v]);r.getCell(2).numFmt=MONEY}
+  }
   if(bad.length)sheet(wb,'Ocorrências',[['Arquivo','name',40],['Motivo','why',80]],bad);
   const buf=await wb.xlsx.writeBuffer();
   const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const u=URL.createObjectURL(blob),a=document.createElement('a');
   const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  a.href=u;a.download=`XML Fiscal ${notes.length} notas ${stamp}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+  a.href=u;a.download=`XML Fiscal ${notes.length+nfses.length} notas ${stamp}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
 }
 
 // eventos
@@ -396,8 +461,8 @@ document.addEventListener('dragover',e=>e.preventDefault());document.addEventLis
 $('pick').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 $('skipcan').addEventListener('change',render);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const x of b.parentElement.children)x.setAttribute('aria-selected',x===b);view()});
-$('dl').addEventListener('click',async()=>{$('dl').disabled=true;try{await excel()}catch(e){toast('Não foi possível gerar a planilha: '+e.message)}finally{$('dl').disabled=!notes.length}});
-$('clear').addEventListener('click',()=>{notes=[];events=[];bad=[];render()});
+$('dl').addEventListener('click',async()=>{$('dl').disabled=true;try{await excel()}catch(e){toast('Não foi possível gerar a planilha: '+e.message)}finally{$('dl').disabled=!notes.length&&!nfses.length}});
+$('clear').addEventListener('click',()=>{notes=[];events=[];bad=[];nfses=[];evNfse=[];render()});
 render();
 }
 </script>
