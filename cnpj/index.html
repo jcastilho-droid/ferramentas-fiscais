@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Busca CNPJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: ferramenta de cadastro do fiscal — objetiva e confiável.
+   IDEA: o cartão CNPJ da Receita, reorganizado para ler de relance e exportar em lote.
+   PICTURE: a ficha da empresa aberta grande, com situação cadastral em destaque.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   LAYOUT: caixa de CNPJs e progresso à esquerda, ficha à direita; tabela do lote embaixo. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
+  --line:light-dark(#e3e5ea,#262a3a);--soft:light-dark(#f4f5f8,#151726);--blue:light-dark(#1d2bd8,#8f98ff);
+  --blue-soft:light-dark(#eceefe,#1c2050);--ok:light-dark(#127a3e,#5fd08e);--bad:light-dark(#b42318,#ff8a7d);
+  --ok-soft:light-dark(#e3f4ea,#143222);--bad-soft:light-dark(#fde6e3,#3a1714);--warn:light-dark(#8a5300,#f4c26b);--warn-soft:light-dark(#fff4dc,#33260e);
+  --desk:light-dark(#eef0f5,#11131f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+h2{font-size:22px;line-height:1.2}h3{font-size:17px;margin-top:16px}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
+.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
+.topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
+header.band{padding-bottom:12px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+label.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+textarea{width:100%;min-height:170px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;position:relative}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d0e18)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.btn svg{width:16px;height:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.prog{margin-top:14px;font-size:14px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.card{background:var(--desk);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
+.card .nm{font:600 clamp(24px,3vw,32px)/1.15 Spectral,Georgia,serif}
+.card .fan{color:var(--mut);margin-top:4px}
+.card .doc{font-variant-numeric:tabular-nums;font-weight:600;margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.facts div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.facts span{display:block;font-size:13px;color:var(--mut)}
+.facts b{font-weight:600}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap;background:var(--bg);color:var(--mut);font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.w{background:var(--warn-soft);color:var(--warn)}.pill.b{background:var(--blue-soft);color:var(--blue)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+ul.plain{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+ul.plain li{background:var(--bg);border-radius:8px;padding:8px 10px}
+ul.plain small{display:block;color:var(--mut)}
+.empty{color:var(--mut);padding:30px;text-align:center}
+.lot{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mut);font-size:12px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.on td{background:var(--blue-soft)}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mut)}
+footer{color:var(--mut);font-size:13px}footer a{color:var(--blue)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="../">Ferramentas Fiscais</a>
+  <a class="l" href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>
+  <a class="l" href="../consultas/">Consultas CBS/IBS</a>
+  <a class="l" href="../danfse/">Gerador de DANFSe</a>
+  <a class="l" href="../xml-fiscal/">XML Fiscal</a>
+  <a class="l on" href="./">Busca CNPJ</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <h1>Busca CNPJ</h1>
+  <p class="lede">Consulte um ou centenas de CNPJs e baixe os dados cadastrais em Excel: razão social, situação, endereço, CNAEs, Simples Nacional, MEI e quadro de sócios.</p>
+</div></header>
+
+<main class="band" style="padding-top:16px"><div class="wrap grid">
+  <section>
+    <label class="lbl" for="txt">CNPJs</label>
+    <textarea id="txt" spellcheck="false" placeholder="Cole aqui, um por linha ou misturados com texto:&#10;03.495.659/0001-54&#10;09114805000130"></textarea>
+    <div class="hint">Aceita com ou sem pontuação, e CNPJs no meio de um texto ou planilha colada. Repetidos e inválidos são separados.</div>
+    <div class="acts">
+      <button class="btn pri" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Consultar</button>
+      <span class="btn">Abrir arquivo (.csv, .txt)<input type="file" id="file" accept=".csv,.txt,text/plain,text/csv"></span>
+      <button class="btn" id="stop" hidden>Parar</button>
+    </div>
+    <div class="prog" id="prog" hidden><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
+    <p class="note" style="margin-top:16px">Os dados vêm de bases públicas gratuitas que replicam o cadastro aberto da Receita Federal (BrasilAPI e, se ela falhar, CNPJ.ws). Podem levar alguns dias para refletir uma alteração recente. Em lotes grandes a consulta é mais lenta, para respeitar o limite dessas bases.</p>
+  </section>
+  <section class="card" id="det"><div class="empty">A ficha da empresa aparece aqui.</div></section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="lot"><div><h2>Resultados</h2><div class="note" id="sum">Nenhuma consulta ainda.</div></div>
+    <div class="acts" style="margin:0"><button class="btn" id="clear" disabled>Limpar</button><button class="btn pri" id="xls" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Baixar Excel</button></div></div>
+  <div id="list"></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Fonte: dados públicos do CNPJ (Receita Federal) via <a href="https://brasilapi.com.br">BrasilAPI</a> e <a href="https://www.cnpj.ws">CNPJ.ws</a>. A busca por nome de empresa não está disponível: as bases públicas gratuitas só consultam pelo número do CNPJ.</div></footer>
+
+<script src="../assets/exceljs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'—':(+v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmt=c=>c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+const fmtCpf=c=>c&&/^\*{3}\d{6}\*{2}$/.test(c)?`***.${c.slice(3,6)}.${c.slice(6,9)}-**`:c&&c.length===14?fmt(c):c||'';
+const br=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const cnae=c=>{c=String(c||'').padStart(7,'0');return c.length===7?`${c.slice(0,4)}-${c[4]}/${c.slice(5)}`:c};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function dvOk(c){
+  if(!/^\d{14}$/.test(c)||/^(\d)\1{13}$/.test(c))return false;
+  const calc=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9}const r=s%11;return r<2?0:11-r};
+  return calc(12)===+c[12]&&calc(13)===+c[13];
+}
+function extract(text){
+  const found=[],bad=[],seen=new Set();
+  const re=/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}|\d{14}/g;let m;
+  while(m=re.exec(text)){const c=m[0].replace(/\D/g,'');if(seen.has(c))continue;seen.add(c);(dvOk(c)?found:bad).push(c)}
+  return {found,bad};
+}
+
+// Normaliza as duas fontes para o mesmo formato
+function fromBrasil(j){
+  return {razao:j.razao_social,fantasia:j.nome_fantasia,situacao:j.descricao_situacao_cadastral,dataSituacao:j.data_situacao_cadastral,motivo:j.descricao_motivo_situacao_cadastral,
+    abertura:j.data_inicio_atividade,tipo:j.descricao_identificador_matriz_filial||(j.identificador_matriz_filial===1?'MATRIZ':j.identificador_matriz_filial===2?'FILIAL':''),
+    natureza:j.natureza_juridica,porte:j.porte||j.descricao_porte,capital:j.capital_social,
+    cnae:j.cnae_fiscal?String(j.cnae_fiscal):'',cnaeDesc:j.cnae_fiscal_descricao,sec:(j.cnaes_secundarios||[]).filter(x=>x.codigo).map(x=>({codigo:String(x.codigo),descricao:x.descricao})),
+    logradouro:[j.descricao_tipo_de_logradouro,j.logradouro].filter(Boolean).join(' '),numero:j.numero,complemento:j.complemento,bairro:j.bairro,cep:j.cep,municipio:j.municipio,uf:j.uf,
+    telefone:[j.ddd_telefone_1,j.ddd_telefone_2].filter(Boolean).join(' / '),email:j.email,
+    simples:j.opcao_pelo_simples,dataSimples:j.data_opcao_pelo_simples,mei:j.opcao_pelo_mei,dataMei:j.data_opcao_pelo_mei,
+    socios:(j.qsa||[]).map(s=>({nome:s.nome_socio,doc:s.cnpj_cpf_do_socio,qualif:s.qualificacao_socio,entrada:s.data_entrada_sociedade,faixa:s.faixa_etaria})),fonte:'BrasilAPI'};
+}
+function fromWs(j){
+  const e=j.estabelecimento||{},sn=j.simples||{};
+  return {razao:j.razao_social,fantasia:e.nome_fantasia,situacao:e.situacao_cadastral,dataSituacao:e.data_situacao_cadastral,motivo:e.motivo_situacao_cadastral?.descricao,
+    abertura:e.data_inicio_atividade,tipo:e.tipo,natureza:j.natureza_juridica?[j.natureza_juridica.id,j.natureza_juridica.descricao].filter(Boolean).join(' - '):'',porte:j.porte?.descricao,capital:j.capital_social!=null?parseFloat(j.capital_social):null,
+    cnae:e.atividade_principal?.subclasse||e.atividade_principal?.id||'',cnaeDesc:e.atividade_principal?.descricao,sec:(e.atividades_secundarias||[]).map(x=>({codigo:x.subclasse||x.id,descricao:x.descricao})),
+    logradouro:[e.tipo_logradouro,e.logradouro].filter(Boolean).join(' '),numero:e.numero,complemento:e.complemento,bairro:e.bairro,cep:e.cep,municipio:e.cidade?.nome,uf:e.estado?.sigla,
+    telefone:[e.ddd1&&e.telefone1?`${e.ddd1}${e.telefone1}`:'',e.ddd2&&e.telefone2?`${e.ddd2}${e.telefone2}`:''].filter(Boolean).join(' / '),email:e.email,
+    simples:sn.simples==='Sim'?true:sn.simples==='Não'?false:null,dataSimples:sn.data_opcao_simples,mei:sn.mei==='Sim'?true:sn.mei==='Não'?false:null,dataMei:sn.data_opcao_mei,
+    socios:(j.socios||[]).map(s=>({nome:s.nome,doc:s.cpf_cnpj_socio,qualif:s.qualificacao_socio?.descricao,entrada:s.data_entrada,faixa:s.faixa_etaria})),fonte:'CNPJ.ws'};
+}
+async function lookup(c){
+  for(let tent=0;tent<3;tent++){
+    try{
+      const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);
+      if(r.ok)return {ok:true,d:fromBrasil(await r.json())};
+      if(r.status===404)return {ok:false,err:'CNPJ não encontrado na base da Receita.'};
+      if(r.status===429){await sleep(1500*(tent+1));continue}
+    }catch(e){}
+    try{
+      const r=await fetch('https://publica.cnpj.ws/cnpj/'+c);
+      if(r.ok)return {ok:true,d:fromWs(await r.json())};
+      if(r.status===404)return {ok:false,err:'CNPJ não encontrado na base da Receita.'};
+      if(r.status===429){await sleep(20000);continue}
+    }catch(e){}
+    await sleep(1200);
+  }
+  return {ok:false,err:'As bases públicas não responderam agora. Tente de novo em alguns minutos.'};
+}
+
+let rows=[],sel=-1,running=false,stopReq=false;
+const sitClass=s=>/ativa/i.test(s||'')&&!/inativa/i.test(s||'')?'ok':/baixada|nula|inapta/i.test(s||'')?'bad':'w';
+function render(){
+  const ok=rows.filter(r=>r.ok),err=rows.filter(r=>r.done&&!r.ok),act=ok.filter(r=>sitClass(r.d.situacao)==='ok').length;
+  $('sum').textContent=rows.length?`${rows.length} CNPJ${rows.length>1?'s':''} · ${ok.length} encontrado${ok.length!==1?'s':''} · ${act} ativo${act!==1?'s':''}${ok.length-act?` · ${ok.length-act} em outra situação`:''}${err.length?` · ${err.length} com problema`:''}`:'Nenhuma consulta ainda.';
+  $('xls').disabled=!ok.length||running;$('clear').disabled=!rows.length||running;
+  if(!rows.length){$('list').innerHTML='';return}
+  $('list').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>CNPJ</th><th>Razão social</th><th>Situação</th><th>Município</th><th>CNAE principal</th><th>Simples / MEI</th></tr></thead><tbody>${rows.map((r,i)=>{
+    if(!r.done)return `<tr data-i="${i}"><td class="mono">${fmt(r.c)}</td><td colspan="5" class="note">${r.cur?'Consultando…':'Na fila'}</td></tr>`;
+    if(!r.ok)return `<tr data-i="${i}"><td class="mono">${fmt(r.c)}</td><td colspan="5"><span class="pill ${r.inv?'w':'bad'}">${r.inv?'Inválido':'Não consultado'}</span> <span class="note">${esc(r.err)}</span></td></tr>`;
+    const d=r.d;return `<tr data-i="${i}" class="${i===sel?'on':''}"><td class="mono">${fmt(r.c)}<small>${esc(d.tipo||'')}</small></td><td>${esc(d.razao)}<small>${esc(d.fantasia||'')}</small></td>
+      <td><span class="pill ${sitClass(d.situacao)}">${esc(d.situacao||'—')}</span></td><td>${esc(d.municipio||'')}${d.uf?'/'+esc(d.uf):''}</td>
+      <td><span class="mono">${esc(cnae(d.cnae))}</span><small>${esc((d.cnaeDesc||'').slice(0,60))}</small></td><td>${d.mei?'MEI':d.simples?'Simples':d.simples===false?'Não optante':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function detail(i){
+  sel=i;const r=rows[i];render();
+  if(!r||!r.ok){$('det').innerHTML=`<div class="empty">${r?esc(r.err):'A ficha da empresa aparece aqui.'}</div>`;return}
+  const d=r.d,end=[d.logradouro,d.numero,d.complemento].filter(Boolean).join(', ');
+  $('det').innerHTML=`<div class="nm">${esc(d.razao)}</div>${d.fantasia?`<div class="fan">${esc(d.fantasia)}</div>`:''}<div class="doc">${fmt(r.c)} · ${esc(d.tipo||'')}</div>
+    <div class="tags"><span class="pill ${sitClass(d.situacao)}">${esc(d.situacao||'Situação não informada')}${d.dataSituacao?' desde '+esc(br(d.dataSituacao)):''}</span>${d.mei?'<span class="pill b">MEI</span>':''}${d.simples?'<span class="pill b">Simples Nacional</span>':''}</div>
+    ${d.motivo&&!/sem motivo/i.test(d.motivo)?`<p class="note">Motivo: ${esc(d.motivo)}</p>`:''}
+    <div class="facts"><div><span>Abertura</span><b>${esc(br(d.abertura)||'—')}</b></div><div><span>Natureza jurídica</span><b>${esc(d.natureza||'—')}</b></div><div><span>Porte</span><b>${esc(d.porte||'—')}</b></div><div><span>Capital social</span><b>${brl(d.capital)}</b></div>
+      <div><span>Simples Nacional</span><b>${d.simples?'Optante'+(d.dataSimples?' desde '+esc(br(d.dataSimples)):''):d.simples===false?'Não optante':'—'}</b></div><div><span>MEI</span><b>${d.mei?'Sim':d.mei===false?'Não':'—'}</b></div></div>
+    <h3>Endereço e contato</h3><p style="margin:6px 0 0;font-size:15px">${esc(end)}${d.bairro?' · '+esc(d.bairro):''}<br>${esc(d.municipio||'')}${d.uf?'/'+esc(d.uf):''}${d.cep?' · CEP '+esc(String(d.cep).replace(/^(\d{5})(\d{3})$/,'$1-$2')):''}${d.telefone?'<br>Tel. '+esc(d.telefone):''}${d.email?'<br>'+esc(d.email.toLowerCase()):''}</p>
+    <h3>Atividades</h3><ul class="plain"><li><b class="mono">${esc(cnae(d.cnae))}</b> · principal<small>${esc(d.cnaeDesc||'')}</small></li>${d.sec.slice(0,12).map(x=>`<li><span class="mono">${esc(cnae(x.codigo))}</span><small>${esc(x.descricao)}</small></li>`).join('')}${d.sec.length>12?`<li class="note">e mais ${d.sec.length-12} na planilha</li>`:''}</ul>
+    <h3>Quadro de sócios (${d.socios.length})</h3>${d.socios.length?`<ul class="plain">${d.socios.map(s=>`<li><b>${esc(s.nome)}</b><small>${esc(s.qualif||'')}${s.entrada?' · desde '+esc(br(s.entrada)):''}</small></li>`).join('')}</ul>`:'<p class="note">Sem sócios informados (comum em empresário individual e MEI).</p>'}
+    <p class="note" style="margin-top:12px">Fonte: ${esc(d.fonte)}.</p>`;
+  if(innerWidth<860)$('det').scrollIntoView({behavior:'smooth'});
+}
+
+async function run(text){
+  const {found,bad}=extract(text);
+  if(!found.length&&!bad.length){$('ptxt').textContent='Nenhum CNPJ encontrado no texto.';$('prog').hidden=false;$('pbar').style.width='0';return}
+  const have=new Set(rows.map(r=>r.c));
+  for(const c of bad)if(!have.has(c))rows.push({c,done:true,ok:false,inv:true,err:'Dígito verificador não confere.'});
+  const todo=found.filter(c=>!have.has(c)).map(c=>({c,done:false}));rows.push(...todo);
+  running=true;stopReq=false;$('go').disabled=true;$('stop').hidden=false;$('prog').hidden=false;render();
+  for(let k=0;k<todo.length;k++){
+    if(stopReq)break;const r=todo[k];r.cur=true;$('ptxt').textContent=`Consultando ${k+1} de ${todo.length}…`;$('pbar').style.width=(k/todo.length*100)+'%';render();
+    const res=await lookup(r.c);Object.assign(r,res,{done:true,cur:false});render();
+    if(sel<0&&r.ok)detail(rows.indexOf(r));
+    if(k<todo.length-1)await sleep(400);
+  }
+  for(const r of todo)if(!r.done){r.done=true;r.ok=false;r.err='Consulta interrompida.'}
+  running=false;$('go').disabled=false;$('stop').hidden=true;$('pbar').style.width='100%';
+  $('ptxt').textContent=stopReq?'Consulta interrompida.':`Pronto: ${todo.filter(r=>r.ok).length} de ${todo.length} consultado${todo.length>1?'s':''}.`;render();
+}
+
+async function excel(){
+  const wb=new ExcelJS.Workbook();wb.creator='Ferramentas Fiscais';
+  const dt=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3])):null};
+  const sheet=(name,cols,data)=>{const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:1}]});ws.columns=cols.map(([h,k,w,f])=>({header:h,key:k,width:w,style:f?{numFmt:f}:{}}));data.forEach(x=>ws.addRow(x));
+    const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1D2BD8'}};h.height=28;h.alignment={vertical:'middle',wrapText:true};ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}}};
+  const ok=rows.filter(r=>r.ok);
+  sheet('Empresas',[['CNPJ','cnpj',20],['Matriz/filial','tipo',10],['Razão social','razao',40],['Nome fantasia','fantasia',28],['Situação','situacao',12],['Data da situação','dataSituacao',13,'dd/mm/yyyy'],['Motivo','motivo',22],
+    ['Abertura','abertura',12,'dd/mm/yyyy'],['Natureza jurídica','natureza',30],['Porte','porte',14],['Capital social','capital',16,'#,##0.00'],['CNAE principal','cnae',11],['Descrição CNAE','cnaeDesc',40],
+    ['Simples','simples',9],['Opção Simples','dataSimples',12,'dd/mm/yyyy'],['MEI','mei',7],['Logradouro','logradouro',30],['Número','numero',8],['Complemento','complemento',18],['Bairro','bairro',18],['CEP','cep',10],['Município','municipio',20],['UF','uf',5],
+    ['Telefone','telefone',20],['E-mail','email',28],['Qtd. CNAEs secundários','nsec',10],['Qtd. sócios','nsoc',9],['Fonte','fonte',10]],
+    ok.map(r=>({...r.d,cnpj:fmt(r.c),cnae:cnae(r.d.cnae),dataSituacao:dt(r.d.dataSituacao),abertura:dt(r.d.abertura),dataSimples:dt(r.d.dataSimples),simples:r.d.simples?'Sim':r.d.simples===false?'Não':'',mei:r.d.mei?'Sim':r.d.mei===false?'Não':'',nsec:r.d.sec.length,nsoc:r.d.socios.length,email:(r.d.email||'').toLowerCase()})));
+  sheet('Sócios',[['CNPJ','cnpj',20],['Razão social','razao',36],['Sócio','nome',36],['CPF/CNPJ do sócio','doc',20],['Qualificação','qualif',30],['Entrada','entrada',12,'dd/mm/yyyy'],['Faixa etária','faixa',16]],
+    ok.flatMap(r=>r.d.socios.map(s=>({...s,cnpj:fmt(r.c),razao:r.d.razao,doc:fmtCpf(s.doc),entrada:dt(s.entrada)}))));
+  sheet('CNAEs',[['CNPJ','cnpj',20],['Razão social','razao',36],['Tipo','t',11],['CNAE','codigo',11],['Descrição','descricao',60]],
+    ok.flatMap(r=>[{cnpj:fmt(r.c),razao:r.d.razao,t:'Principal',codigo:cnae(r.d.cnae),descricao:r.d.cnaeDesc},...r.d.sec.map(x=>({cnpj:fmt(r.c),razao:r.d.razao,t:'Secundária',codigo:cnae(x.codigo),descricao:x.descricao}))]));
+  const nok=rows.filter(r=>r.done&&!r.ok);
+  if(nok.length)sheet('Não consultados',[['CNPJ','cnpj',20],['Motivo','err',60]],nok.map(r=>({cnpj:fmt(r.c),err:r.err})));
+  const blob=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a'),d=new Date();
+  a.href=u;a.download=`CNPJs ${ok.length} empresas ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+
+$('go').addEventListener('click',()=>run($('txt').value));
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))run($('txt').value)});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const t=await f.text();$('txt').value=t.slice(0,20000);run(t)}e.target.value=''});
+$('stop').addEventListener('click',()=>{stopReq=true});
+$('list').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(tr)detail(+tr.dataset.i)});
+$('clear').addEventListener('click',()=>{rows=[];sel=-1;$('prog').hidden=true;$('det').innerHTML='<div class="empty">A ficha da empresa aparece aqui.</div>';render()});
+$('xls').addEventListener('click',async()=>{$('xls').disabled=true;try{await excel()}finally{render()}});
+const q=new URLSearchParams(location.search).get('cnpj');if(q){$('txt').value=q;run(q)}
+render();
+}
+</script>
+</body>
+</html>
