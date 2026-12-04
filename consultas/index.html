@@ -105,7 +105,7 @@ footer a{color:var(--blue)}
 <body>
 <nav class="topnav"><div class="wrap">
   <a class="brand" href="../">Ferramentas Fiscais</a>
-  <a class="l" href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>
+  <a class="l" href="../calculadora/">Calculadora CBS/IBS</a>
   <a class="l on" href="./">Consultas CBS/IBS</a>
   <a class="l" href="../danfse/">Gerador de DANFSe</a>
   <a class="l" href="../xml-fiscal/">XML Fiscal</a>
@@ -131,7 +131,7 @@ footer a{color:var(--blue)}
 </div></main>
 
 <footer class="band" style="padding-top:0"><div class="wrap">
-  Tabelas da base oficial da calculadora da Reforma Tributária (cClassTrib, anexos da LC 214/2025, NCM, NBS e TIPI), as mesmas da <a href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>. Base de cálculo conforme o art. 12 da <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm">LC 214/2025</a>. Consulta de apoio: confira sempre a legislação.
+  Tabelas da base oficial da calculadora da Reforma Tributária (cClassTrib, anexos da LC 214/2025, NCM, NBS e TIPI), as mesmas da <a href="../calculadora/">Calculadora CBS/IBS</a>. Base de cálculo conforme o art. 12 da <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm">LC 214/2025</a>. Consulta de apoio: confira sempre a legislação.
 </div></footer>
 
 <script src="../assets/jszip.min.js"></script>
@@ -294,7 +294,7 @@ function vBase(){
         ${['CBS','IBS estadual','IBS municipal'].map((n,i)=>`<tr><td>${n}</td><td class="n">${pct(e[i])}</td><td class="n">${brl(val[i])}</td></tr>`).join('')}
         <tr><td><b>Total</b></td><td></td><td class="n"><b>${brl(r2(val[0]+val[1]+val[2]))}</b></td></tr></tbody></table></div>
         ${c.diferimento?'<p class="note">Esta classificação tem diferimento: o valor é calculado, mas não é devido na operação.</p>':''}`:'<p class="note">Não há alíquota de referência oficial para a data escolhida.</p>'}
-      <p class="note">Alíquotas de referência de ${esc(br(data))}. Para o cálculo completo por NCM/NBS, use a <a href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>.</p>`;
+      <p class="note">Alíquotas de referência de ${esc(br(data))}. Para o cálculo completo por NCM/NBS, use a <a href="../calculadora/">Calculadora CBS/IBS</a>.</p>`;
   };
   $('bform').addEventListener('input',calc);$('bcls').addEventListener('change',calc);calc();
 }

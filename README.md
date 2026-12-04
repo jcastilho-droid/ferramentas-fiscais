@@ -11,10 +11,11 @@ Site: https://jcastilho-droid.github.io/ferramentas-fiscais/
 | Consultas CBS/IBS | `consultas/` | cClassTrib/CST, NCM, NBS, base de cálculo (art. 12 da LC 214/2025) e validação do grupo IBS/CBS em XMLs. Lê as tabelas do repositório `calculadora-cbs-ibs` |
 | Busca CNPJ | `cnpj/` | Consulta em lote via BrasilAPI (com CNPJ.ws de reserva) e exportação para Excel |
 | Tudo em PDF | `pdf/` | Juntar, dividir, girar, comprimir, converter para Excel/Word/texto e OCR em português |
-| Calculadora CBS/IBS | repositório `calculadora-cbs-ibs` | Cálculo de CBS e IBS |
+| Calculadora CBS/IBS | `calculadora/` | Nota (regime regular), nota com Imposto Seletivo e compra governamental, pedágio e Simples Nacional. Motor em JavaScript (`calculadora/motor.js`) que reproduz as regras e o arredondamento da calculadora oficial da Receita |
 
 ## Componentes de terceiros
 
+- Motor da calculadora: porta para JavaScript dos projetos oficiais `calculadora-rtc-regime-regular` e `calculadora-rtc-simples-nacional` da Receita Federal (licença MIT). As tabelas em `calculadora/dados/` foram exportadas do banco oficial (migrações Flyway) e as contas usam decimal.js com a mesma precisão (34 dígitos, HALF_EVEN). Conferido contra os testes oficiais de classificação, compras governamentais, arredondamento, pedágio e Simples.
 - Motor do DANFSe: projeto oficial `calculadora-rtc-gerador-danfse` da Receita Federal (licença MIT), compilado para WebAssembly a partir de `cmd/danfse-wasm`.
 - JSZip 3.10.1 (MIT), ExcelJS 4.4.0 (MIT), pdf.js 3.11.174 (Apache 2.0), pdf-lib 1.17.1 (MIT), docx 8.5.0 (MIT), Tesseract.js 5.1.1 e tesseract.js-core (Apache 2.0) com o modelo `por` 4.0.0_best_int.
 
