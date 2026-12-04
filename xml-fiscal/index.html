@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XML Fiscal: NF-e para Excel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: ferramenta de trabalho do fiscal — direta, calma, precisa.
+   IDEA: o livro de entradas e saídas: os XMLs caem na bandeja e viram linhas de uma planilha conferida.
+   PICTURE: o painel de totais do lote, grande, como o rodapé somado de um livro fiscal.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   LAYOUT: bandeja à esquerda, totais à direita; abaixo, a prévia das notas e itens em abas. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
+  --line:light-dark(#e3e5ea,#262a3a);--soft:light-dark(#f4f5f8,#151726);--blue:light-dark(#1d2bd8,#8f98ff);
+  --blue-soft:light-dark(#eceefe,#1c2050);--ok:light-dark(#127a3e,#5fd08e);--bad:light-dark(#b42318,#ff8a7d);
+  --desk:light-dark(#eef0f5,#11131f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+h2{font-size:22px;line-height:1.2}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
+.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
+.topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
+header.band{padding-bottom:12px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:66ch}
+.lock{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--ok);margin-top:12px}
+.lock svg{width:16px;height:16px;flex:none}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tray{display:block;border:2px dashed var(--blue);background:var(--blue-soft);border-radius:14px;padding:32px 22px;text-align:center;cursor:pointer;transition:transform .15s,background .15s;position:relative}
+.tray.over{transform:scale(1.015);background:light-dark(#dfe3fd,#252b66)}
+.tray svg{width:64px;height:64px;color:var(--blue)}
+.tray b{display:block;font-size:19px;margin:10px 0 4px}
+.tray span{color:var(--mut);font-size:14px}
+.tray input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.how{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:14px;margin-top:18px}
+.how ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.status{margin-top:16px;font-size:14px;color:var(--mut)}
+.desk{background:var(--desk);border-radius:16px;padding:clamp(16px,2.5vw,28px)}
+.big{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+.big .k{font-size:14px;color:var(--mut)}
+.big .v{font:600 clamp(30px,4vw,44px)/1.05 Spectral,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .c{font-size:14px;color:var(--mut);text-align:right}
+.tax{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tax div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tax span{display:block;font-size:13px;color:var(--mut)}
+.tax b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tax .new{box-shadow:inset 0 0 0 1px var(--blue)}
+.tax .new span{color:var(--blue)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d0e18)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:40px;font-size:14px;margin-top:6px}
+.sw input{width:18px;height:18px;accent-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px;flex-wrap:wrap}
+.tabs button{border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--mut);padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--mut);font-size:12px}
+tr.cx td{color:var(--mut)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.ok{background:light-dark(#e3f4ea,#143222);color:var(--ok)}
+.pill.can{background:light-dark(#fde6e3,#3a1714);color:var(--bad)}
+.pill.in{background:var(--blue-soft);color:var(--blue)}
+.pill.out{background:var(--soft);color:var(--mut)}
+.more{font-size:13px;color:var(--mut);padding:10px 0}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff4dc,#33260e);color:light-dark(#7a4a00,#f4c26b);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.noitems{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;z-index:9;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+footer{color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="../">Ferramentas Fiscais</a>
+  <a class="l" href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>
+  <a class="l" href="../danfse/">Gerador de DANFSe</a>
+  <a class="l on" href="./">XML Fiscal</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <h1>XML Fiscal: <span style="white-space:nowrap">NF-e</span> para Excel</h1>
+  <p class="lede">Junte os XMLs de NF-e e NFC-e numa planilha com as notas, os itens e todos os impostos, incluindo IBS e CBS da Reforma Tributária.</p>
+  <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os XMLs são lidos no seu navegador e não são enviados para nenhum servidor.</div>
+</div></header>
+
+<main class="band" style="padding-top:20px"><div class="wrap grid">
+  <section>
+    <label class="tray" id="tray">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 6h20l12 12v38a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="var(--bg)"/><path d="M38 6v12h12"/><path d="M22 32h20M22 39h20M22 46h12"/></svg>
+      <b>Solte os XMLs aqui</b>
+      <span>Notas e eventos juntos, quantos quiser, ou um .zip com eles.</span>
+      <input type="file" id="pick" multiple accept=".xml,.zip,text/xml,application/xml,application/zip">
+    </label>
+    <div class="how">
+      <b>O que entra na planilha</b>
+      <ul>
+        <li><b>Resumo:</b> totais do lote e totais por CFOP.</li>
+        <li><b>Notas:</b> uma linha por nota, com emitente, destinatário, protocolo e os totais.</li>
+        <li><b>Itens:</b> uma linha por item, com NCM, CFOP e ICMS, ST, IPI, PIS, COFINS, IBS, CBS e IS.</li>
+        <li>Notas com <b>evento de cancelamento</b> solto junto aparecem como canceladas.</li>
+      </ul>
+    </div>
+    <div class="status" id="status">Nenhum arquivo ainda.</div>
+  </section>
+
+  <section class="desk" aria-label="Totais do lote">
+    <div class="big">
+      <div><div class="k">Valor total das notas</div><div class="v" id="tvnf">R$ 0,00</div></div>
+      <div class="c" id="tcount">0 notas · 0 itens</div>
+    </div>
+    <div class="tax" id="tax"></div>
+    <label class="sw"><input type="checkbox" id="skipcan" checked> Tirar as notas canceladas dos totais</label>
+    <div class="acts">
+      <button class="btn pri" id="dl" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Baixar Excel</button>
+      <button class="btn" id="clear" disabled>Limpar</button>
+    </div>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div id="warn"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="notas">Notas</button>
+    <button role="tab" aria-selected="false" data-t="itens">Itens</button>
+    <button role="tab" aria-selected="false" data-t="cfop">Por CFOP</button>
+  </div>
+  <div id="view"><div class="noitems">As notas que você soltar aparecem aqui.</div></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Leitura conforme o leiaute da NF-e 4.00, com o grupo IBS/CBS da Reforma Tributária (NT 2025.002). Confira sempre os valores com os documentos originais.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../assets/jszip.min.js"></script>
+<script src="../assets/exceljs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtDoc=d=>!d?'':d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):d.length===11?d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4'):d;
+const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3500)};
+
+// leitura do XML
+const kids=(el,name)=>el?[...el.children].filter(e=>e.localName===name):[];
+const kid=(el,name)=>el?[...el.children].find(e=>e.localName===name)||null:null;
+const desc=(el,name)=>el?[...el.getElementsByTagName('*')].find(e=>e.localName===name)||null:null;
+const t=(el,name)=>desc(el,name)?.textContent?.trim()||'';
+const n=(el,name)=>{const v=t(el,name);return v===''?null:parseFloat(v)};
+const path=(el,...names)=>{let c=el;for(const x of names){c=kid(c,x);if(!c)return null}return c};
+
+let notes=[],events=[],bad=[],tab='notas';
+const CANCEL='110111',CANCEL_SUBST='110112';
+
+function parseFile(name,xml){
+  const d=new DOMParser().parseFromString(xml,'application/xml');
+  if(d.getElementsByTagName('parsererror').length){bad.push({name,why:'Não é um XML válido.'});return}
+  // evento (procEventoNFe, evento ou retEvento)
+  const infEv=desc(d,'infEvento');
+  if(infEv&&!desc(d,'infNFe')){
+    const tp=t(infEv,'tpEvento'),ch=t(infEv,'chNFe');
+    if(tp===CANCEL||tp===CANCEL_SUBST){if(!events.some(e=>e.ch===ch))events.push({ch,tp,dh:t(infEv,'dhEvento'),name})}
+    else bad.push({name,why:`Evento ${tp||'desconhecido'} (${t(infEv,'descEvento')||'sem descrição'}) não muda a situação da nota.`,info:true});
+    return;
+  }
+  const inf=desc(d,'infNFe');
+  if(!inf){
+    if(desc(d,'infCte'))bad.push({name,why:'É um CT-e. Esta ferramenta lê NF-e e NFC-e.'});
+    else if(desc(d,'infNFSe')||desc(d,'infDPS'))bad.push({name,why:'É uma NFS-e. Use o Gerador de DANFSe.'});
+    else bad.push({name,why:'Não é o XML de uma NF-e.'});
+    return;
+  }
+  const chave=(inf.getAttribute('Id')||'').replace(/\D/g,'');
+  if(notes.some(x=>x.chave===chave)){bad.push({name,why:'Nota repetida: já está na lista.',info:true});return}
+  const ide=kid(inf,'ide'),emit=kid(inf,'emit'),dest=kid(inf,'dest'),total=kid(inf,'total');
+  const tot=kid(total,'ICMSTot'),ibsTot=kid(total,'IBSCBSTot'),isTot=kid(total,'ISTot');
+  const prot=desc(d,'infProt');
+  const note={chave,arquivo:name,mod:t(ide,'mod'),serie:t(ide,'serie'),nNF:t(ide,'nNF'),dhEmi:t(ide,'dhEmi')||t(ide,'dEmi'),
+    tpNF:t(ide,'tpNF'),natOp:t(ide,'natOp'),finNFe:t(ide,'finNFe'),
+    emitDoc:t(emit,'CNPJ')||t(emit,'CPF'),emitNome:t(emit,'xNome'),emitIE:t(emit,'IE'),emitUF:t(kid(emit,'enderEmit'),'UF'),crt:t(emit,'CRT'),
+    destDoc:dest?(t(dest,'CNPJ')||t(dest,'CPF')||t(dest,'idEstrangeiro')):'',destNome:t(dest,'xNome'),destIE:t(dest,'IE'),destUF:t(kid(dest,'enderDest'),'UF'),
+    nProt:t(prot,'nProt'),cStat:t(prot,'cStat'),xMotivo:t(prot,'xMotivo'),
+    vProd:n(tot,'vProd'),vFrete:n(tot,'vFrete'),vSeg:n(tot,'vSeg'),vDesc:n(tot,'vDesc'),vOutro:n(tot,'vOutro'),
+    vBC:n(tot,'vBC'),vICMS:n(tot,'vICMS'),vICMSDeson:n(tot,'vICMSDeson'),vFCP:n(tot,'vFCP'),vBCST:n(tot,'vBCST'),vST:n(tot,'vST'),vFCPST:n(tot,'vFCPST'),
+    vII:n(tot,'vII'),vIPI:n(tot,'vIPI'),vIPIDevol:n(tot,'vIPIDevol'),vPIS:n(tot,'vPIS'),vCOFINS:n(tot,'vCOFINS'),vNF:n(tot,'vNF'),vTotTrib:n(tot,'vTotTrib'),
+    vBCIBSCBS:n(ibsTot,'vBCIBSCBS'),vIBSUF:n(path(ibsTot,'gIBS','gIBSUF'),'vIBSUF'),vIBSMun:n(path(ibsTot,'gIBS','gIBSMun'),'vIBSMun'),
+    vIBS:n(kid(ibsTot,'gIBS'),'vIBS'),vCBS:n(kid(ibsTot,'gCBS'),'vCBS'),vIS:n(isTot,'vIS'),
+    itens:[]};
+  for(const det of kids(inf,'det')){
+    const p=kid(det,'prod'),imp=kid(det,'imposto');
+    const icms=kid(imp,'ICMS'),ipi=kid(imp,'IPI'),pis=kid(imp,'PIS'),cof=kid(imp,'COFINS'),ibs=kid(imp,'IBSCBS'),is=kid(imp,'IS');
+    const ipiTrib=kid(ipi,'IPITrib')||kid(ipi,'IPINT');
+    const g=kid(ibs,'gIBSCBS');
+    note.itens.push({nItem:det.getAttribute('nItem'),cProd:t(p,'cProd'),cEAN:t(p,'cEAN'),xProd:t(p,'xProd'),NCM:t(p,'NCM'),CEST:t(p,'CEST'),CFOP:t(p,'CFOP'),
+      uCom:t(p,'uCom'),qCom:n(p,'qCom'),vUnCom:n(p,'vUnCom'),vProd:n(p,'vProd'),vFrete:n(p,'vFrete'),vSeg:n(p,'vSeg'),vDesc:n(p,'vDesc'),vOutro:n(p,'vOutro'),
+      orig:t(icms,'orig'),cstICMS:t(icms,'CST')||t(icms,'CSOSN'),vBCICMS:n(icms,'vBC'),pICMS:n(icms,'pICMS'),vICMS:n(icms,'vICMS'),pRedBC:n(icms,'pRedBC'),
+      vBCST:n(icms,'vBCST'),pICMSST:n(icms,'pICMSST'),vICMSST:n(icms,'vICMSST'),vFCP:n(icms,'vFCP'),vICMSDeson:n(icms,'vICMSDeson'),
+      cstIPI:t(ipiTrib,'CST'),vBCIPI:n(ipiTrib,'vBC'),pIPI:n(ipiTrib,'pIPI'),vIPI:n(ipiTrib,'vIPI'),
+      cstPIS:t(pis,'CST'),vBCPIS:n(pis,'vBC'),pPIS:n(pis,'pPIS'),vPIS:n(pis,'vPIS'),
+      cstCOFINS:t(cof,'CST'),vBCCOFINS:n(cof,'vBC'),pCOFINS:n(cof,'pCOFINS'),vCOFINS:n(cof,'vCOFINS'),
+      cstIBSCBS:t(ibs,'CST'),cClassTrib:t(ibs,'cClassTrib'),vBCIBSCBS:n(g,'vBC'),
+      pIBSUF:n(kid(g,'gIBSUF'),'pIBSUF'),vIBSUF:n(kid(g,'gIBSUF'),'vIBSUF'),pIBSMun:n(kid(g,'gIBSMun'),'pIBSMun'),vIBSMun:n(kid(g,'gIBSMun'),'vIBSMun'),
+      vIBS:n(g,'vIBS'),pCBS:n(kid(g,'gCBS'),'pCBS'),vCBS:n(kid(g,'gCBS'),'vCBS'),vIS:n(is,'vIS'),vTotTrib:n(imp,'vTotTrib')});
+  }
+  notes.push(note);
+}
+
+const sit=x=>x.cancel?'Cancelada':x.cStat&&!['100','150'].includes(x.cStat)?`cStat ${x.cStat}`:x.nProt?'Autorizada':'Sem protocolo';
+function link(){for(const x of notes){const e=events.find(e=>e.ch===x.chave);x.cancel=e||null}}
+const counted=()=>$('skipcan').checked?notes.filter(x=>!x.cancel):notes;
+const r2=v=>Math.round((v||0)*100)/100;
+const sum=(arr,k)=>r2(arr.reduce((s,x)=>s+(x[k]||0),0));
+const num=v=>v===''||v==null||isNaN(+v)?v:+v;
+
+function byCfop(){
+  const m=new Map();
+  for(const x of counted())for(const i of x.itens){
+    const r=m.get(i.CFOP)||{CFOP:i.CFOP,itens:0,vProd:0,vICMS:0,vICMSST:0,vIPI:0,vPIS:0,vCOFINS:0,vIBS:0,vCBS:0};
+    r.itens++;for(const k of ['vProd','vICMS','vICMSST','vIPI','vPIS','vCOFINS','vIBS','vCBS'])r[k]+=i[k]||0;m.set(i.CFOP,r)}
+  for(const r of m.values())for(const k of ['vProd','vICMS','vICMSST','vIPI','vPIS','vCOFINS','vIBS','vCBS'])r[k]=r2(r[k]);
+  return [...m.values()].sort((a,b)=>a.CFOP.localeCompare(b.CFOP));
+}
+
+function render(){
+  link();
+  const c=counted(),nItens=notes.reduce((s,x)=>s+x.itens.length,0),nCan=notes.filter(x=>x.cancel).length;
+  $('tvnf').textContent=brl(sum(c,'vNF'));
+  $('tcount').textContent=`${notes.length} nota${notes.length!==1?'s':''} · ${nItens} ite${nItens!==1?'ns':'m'}${nCan?` · ${nCan} cancelada${nCan>1?'s':''}`:''}`;
+  const T=[['Produtos','vProd'],['ICMS','vICMS'],['ICMS-ST','vST'],['IPI','vIPI'],['PIS','vPIS'],['COFINS','vCOFINS'],['IBS','vIBS',1],['CBS','vCBS',1],['IS','vIS',1]];
+  $('tax').innerHTML=T.map(([l,k,nw])=>`<div class="${nw?'new':''}"><span>${l}</span><b>${brl(sum(c,k))}</b></div>`).join('');
+  $('dl').disabled=!notes.length;$('clear').disabled=!notes.length&&!events.length&&!bad.length;
+  $('status').textContent=notes.length||events.length||bad.length?`${notes.length} nota${notes.length!==1?'s':''}, ${events.length} evento${events.length!==1?'s':''} de cancelamento${bad.filter(b=>!b.info).length?`, ${bad.filter(b=>!b.info).length} arquivo(s) com problema`:''}.`:'Nenhum arquivo ainda.';
+  const orphan=events.filter(e=>!notes.some(x=>x.chave===e.ch));
+  const w=[];
+  if(bad.length)w.push(`<b>${bad.length} arquivo${bad.length>1?'s':''} fora da planilha:</b> `+bad.slice(0,8).map(b=>`${esc(b.name)} (${esc(b.why)})`).join('; ')+(bad.length>8?` e mais ${bad.length-8}.`:''));
+  if(orphan.length)w.push(`<b>${orphan.length} evento${orphan.length>1?'s':''} de cancelamento sem a nota no lote</b>: solte o XML da nota para aplicar.`);
+  $('warn').innerHTML=w.map(x=>`<div class="warnbox"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div>${x}</div></div>`).join('');
+  view();
+}
+
+const LIM=300;
+function view(){
+  if(!notes.length){$('view').innerHTML='<div class="noitems">As notas que você soltar aparecem aqui.</div>';return}
+  let h='';
+  if(tab==='notas'){
+    const rows=notes.slice(0,LIM);
+    h=`<div class="scroll"><table><thead><tr><th>Nº / série</th><th>Emissão</th><th>Tipo</th><th>Emitente</th><th>Destinatário</th><th class="n">Valor da nota</th><th class="n">ICMS</th><th class="n">IBS + CBS</th><th>Situação</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.cancel?'cx':''}">
+      <td>${esc(x.nNF)}<small>Série ${esc(x.serie)} · mod. ${esc(x.mod)}</small></td><td>${esc(fmtDate(x.dhEmi))}</td>
+      <td>${x.tpNF==='0'?'<span class="pill in">Entrada</span>':'<span class="pill out">Saída</span>'}</td>
+      <td>${esc(x.emitNome)}<small>${esc(fmtDoc(x.emitDoc))} · ${esc(x.emitUF)}</small></td><td>${esc(x.destNome||'—')}<small>${esc(fmtDoc(x.destDoc))}</small></td>
+      <td class="n">${brl(x.vNF)}</td><td class="n">${brl(x.vICMS)}</td><td class="n">${brl((x.vIBS||0)+(x.vCBS||0))}</td>
+      <td>${x.cancel?'<span class="pill can">Cancelada</span>':`<span class="pill ok">${esc(sit(x))}</span>`}</td></tr>`).join('')}</tbody></table></div>`;
+    if(notes.length>LIM)h+=`<div class="more">Mostrando ${LIM} de ${notes.length} notas. A planilha traz todas.</div>`;
+  }else if(tab==='itens'){
+    const all=notes.flatMap(x=>x.itens.map(i=>({x,i}))),rows=all.slice(0,LIM);
+    h=`<div class="scroll"><table><thead><tr><th>Nota</th><th>Item</th><th>NCM</th><th>CFOP</th><th class="n">Qtd.</th><th class="n">Valor</th><th class="n">ICMS</th><th class="n">IPI</th><th class="n">PIS/COFINS</th><th>cClassTrib</th><th class="n">IBS</th><th class="n">CBS</th></tr></thead><tbody>${rows.map(({x,i})=>`<tr class="${x.cancel?'cx':''}">
+      <td>${esc(x.nNF)}</td><td>${esc(i.xProd)}<small>${esc(i.cProd)}</small></td><td>${esc(i.NCM)}</td><td>${esc(i.CFOP)}</td>
+      <td class="n">${(i.qCom??0).toLocaleString('pt-BR',{maximumFractionDigits:4})} ${esc(i.uCom)}</td><td class="n">${brl(i.vProd)}</td>
+      <td class="n">${brl(i.vICMS)}<small>CST ${esc(i.cstICMS||'—')}</small></td><td class="n">${brl(i.vIPI)}</td><td class="n">${brl((i.vPIS||0)+(i.vCOFINS||0))}</td>
+      <td>${esc(i.cClassTrib||'—')}<small>${i.cstIBSCBS?'CST '+esc(i.cstIBSCBS):''}</small></td><td class="n">${brl(i.vIBS)}</td><td class="n">${brl(i.vCBS)}</td></tr>`).join('')}</tbody></table></div>`;
+    if(all.length>LIM)h+=`<div class="more">Mostrando ${LIM} de ${all.length} itens. A planilha traz todos.</div>`;
+  }else{
+    const r=byCfop();
+    h=`<div class="scroll"><table><thead><tr><th>CFOP</th><th class="n">Itens</th><th class="n">Produtos</th><th class="n">ICMS</th><th class="n">ICMS-ST</th><th class="n">IPI</th><th class="n">PIS</th><th class="n">COFINS</th><th class="n">IBS</th><th class="n">CBS</th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.CFOP)}</td><td class="n">${c.itens}</td>${['vProd','vICMS','vICMSST','vIPI','vPIS','vCOFINS','vIBS','vCBS'].map(k=>`<td class="n">${brl(c[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  $('view').innerHTML=h;
+}
+
+async function addFiles(files){
+  $('status').textContent='Lendo arquivos…';
+  let count=0;
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){
+      try{const z=await JSZip.loadAsync(f);const xs=Object.values(z.files).filter(e=>!e.dir&&/\.xml$/i.test(e.name)&&!/__MACOSX/.test(e.name));
+        if(!xs.length)toast(`${f.name} não tem nenhum XML dentro.`);
+        for(const e of xs){parseFile(e.name.split('/').pop(),await e.async('string'));if(++count%200===0){$('status').textContent=`Lendo… ${count} arquivos`;await new Promise(r=>setTimeout(r))}}}
+      catch(e){bad.push({name:f.name,why:'Não consegui abrir o .zip.'})}
+    }else if(/\.xml$/i.test(f.name)||/xml/.test(f.type)){parseFile(f.name,await f.text());if(++count%200===0){$('status').textContent=`Lendo… ${count} arquivos`;await new Promise(r=>setTimeout(r))}}
+    else bad.push({name:f.name,why:'Não é .xml nem .zip.'});
+  }
+  notes.sort((a,b)=>(a.dhEmi||'').localeCompare(b.dhEmi||'')||(+a.nNF)-(+b.nNF));
+  render();
+}
+
+// planilha
+const dt=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3])):null};
+const MONEY='#,##0.00',PCT='0.00##',QTY='#,##0.####';
+function sheet(wb,name,cols,rows){
+  const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:1}]});
+  ws.columns=cols.map(([header,key,w,fmt])=>({header,key,width:w,style:fmt?{numFmt:fmt}:{}}));
+  for(const r of rows)ws.addRow(r);
+  const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1D2BD8'}};h.alignment={vertical:'middle',wrapText:true};h.height=30;
+  ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
+  return ws;
+}
+async function excel(){
+  link();
+  const wb=new ExcelJS.Workbook();wb.creator='Ferramentas Fiscais';wb.created=new Date();
+  const c=counted(),can=$('skipcan').checked;
+  // Resumo
+  const rs=wb.addWorksheet('Resumo');rs.columns=[{width:34},{width:20}];
+  rs.addRow(['Resumo do lote']).font={bold:true,size:14};
+  rs.addRow([`${notes.length} notas lidas · ${notes.filter(x=>x.cancel).length} canceladas · ${can?'canceladas fora dos totais':'canceladas incluídas nos totais'}`]);
+  rs.addRow([]);
+  const T=[['Valor total das notas','vNF'],['Valor dos produtos','vProd'],['Frete','vFrete'],['Seguro','vSeg'],['Desconto','vDesc'],['Outras despesas','vOutro'],
+    ['Base de cálculo do ICMS','vBC'],['ICMS','vICMS'],['ICMS desonerado','vICMSDeson'],['FCP','vFCP'],['Base do ICMS-ST','vBCST'],['ICMS-ST','vST'],
+    ['IPI','vIPI'],['II','vII'],['PIS','vPIS'],['COFINS','vCOFINS'],['Base de IBS e CBS','vBCIBSCBS'],['IBS (UF)','vIBSUF'],['IBS (município)','vIBSMun'],['IBS total','vIBS'],['CBS','vCBS'],['Imposto Seletivo','vIS'],['Tributos aproximados (Lei 12.741)','vTotTrib']];
+  const hr=rs.addRow(['Total','Valor (R$)']);hr.font={bold:true};
+  for(const [l,k] of T){const r=rs.addRow([l,sum(c,k)]);r.getCell(2).numFmt=MONEY}
+  rs.addRow([]);
+  const cf=byCfop();
+  const ch=rs.addRow(['Por CFOP','Itens','Produtos','ICMS','ICMS-ST','IPI','PIS','COFINS','IBS','CBS']);ch.font={bold:true};
+  for(const r of cf){const row=rs.addRow([r.CFOP,r.itens,r.vProd,r.vICMS,r.vICMSST,r.vIPI,r.vPIS,r.vCOFINS,r.vIBS,r.vCBS]);for(let k=3;k<=10;k++)row.getCell(k).numFmt=MONEY}
+  for(let k=3;k<=10;k++)rs.getColumn(k).width=16;
+  // Notas
+  const N=[['Chave de acesso','chave',47],['Modelo','mod',8],['Série','serie',7],['Número','nNF',10],['Emissão','dEmi',12,'dd/mm/yyyy'],['Tipo','tipo',9],['Natureza da operação','natOp',30],
+    ['CNPJ/CPF emitente','emitDoc',20],['Emitente','emitNome',34],['IE emitente','emitIE',15],['UF emit.','emitUF',8],['CRT','crt',6],
+    ['CNPJ/CPF destinatário','destDoc',20],['Destinatário','destNome',34],['IE destinatário','destIE',15],['UF dest.','destUF',8],
+    ['Situação','sit',13],['Protocolo','nProt',17],['Valor da nota','vNF',15,MONEY],['Produtos','vProd',15,MONEY],['Frete','vFrete',12,MONEY],['Seguro','vSeg',12,MONEY],
+    ['Desconto','vDesc',12,MONEY],['Outras desp.','vOutro',12,MONEY],['BC ICMS','vBC',14,MONEY],['ICMS','vICMS',13,MONEY],['ICMS desonerado','vICMSDeson',13,MONEY],['FCP','vFCP',11,MONEY],
+    ['BC ICMS-ST','vBCST',14,MONEY],['ICMS-ST','vST',13,MONEY],['FCP-ST','vFCPST',11,MONEY],['II','vII',11,MONEY],['IPI','vIPI',13,MONEY],['IPI devolvido','vIPIDevol',12,MONEY],
+    ['PIS','vPIS',12,MONEY],['COFINS','vCOFINS',12,MONEY],['BC IBS/CBS','vBCIBSCBS',14,MONEY],['IBS UF','vIBSUF',12,MONEY],['IBS Mun.','vIBSMun',12,MONEY],['IBS total','vIBS',12,MONEY],
+    ['CBS','vCBS',12,MONEY],['IS','vIS',11,MONEY],['Tributos aprox.','vTotTrib',13,MONEY],['Arquivo','arquivo',30]];
+  sheet(wb,'Notas',N,notes.map(x=>({...x,serie:num(x.serie),nNF:num(x.nNF),crt:num(x.crt),dEmi:dt(x.dhEmi),tipo:x.tpNF==='0'?'Entrada':'Saída',emitDoc:fmtDoc(x.emitDoc),destDoc:fmtDoc(x.destDoc),sit:sit(x)})));
+  // Itens
+  const I=[['Chave de acesso','chave',47],['Número','nNF',10],['Emissão','dEmi',12,'dd/mm/yyyy'],['Tipo','tipo',9],['Emitente','emitNome',30],['Destinatário','destNome',30],['Situação','sit',13],
+    ['Item','nItem',6],['Código','cProd',14],['GTIN','cEAN',15],['Descrição','xProd',40],['NCM','NCM',10],['CEST','CEST',9],['CFOP','CFOP',7],['Unid.','uCom',7],
+    ['Quantidade','qCom',12,QTY],['Valor unit.','vUnCom',13,'#,##0.00########'],['Valor produto','vProd',14,MONEY],['Frete','vFrete',11,MONEY],['Seguro','vSeg',11,MONEY],['Desconto','vDesc',11,MONEY],['Outras desp.','vOutro',11,MONEY],
+    ['Origem','orig',7],['CST/CSOSN ICMS','cstICMS',9],['BC ICMS','vBCICMS',13,MONEY],['% red. BC','pRedBC',9,PCT],['% ICMS','pICMS',8,PCT],['ICMS','vICMS',12,MONEY],['ICMS desonerado','vICMSDeson',12,MONEY],['FCP','vFCP',10,MONEY],
+    ['BC ICMS-ST','vBCST',13,MONEY],['% ICMS-ST','pICMSST',9,PCT],['ICMS-ST','vICMSST',12,MONEY],
+    ['CST IPI','cstIPI',7],['BC IPI','vBCIPI',12,MONEY],['% IPI','pIPI',7,PCT],['IPI','vIPI',11,MONEY],
+    ['CST PIS','cstPIS',7],['BC PIS','vBCPIS',12,MONEY],['% PIS','pPIS',7,PCT],['PIS','vPIS',11,MONEY],
+    ['CST COFINS','cstCOFINS',8],['BC COFINS','vBCCOFINS',12,MONEY],['% COFINS','pCOFINS',8,PCT],['COFINS','vCOFINS',11,MONEY],
+    ['CST IBS/CBS','cstIBSCBS',8],['cClassTrib','cClassTrib',10],['BC IBS/CBS','vBCIBSCBS',13,MONEY],['% IBS UF','pIBSUF',8,PCT],['IBS UF','vIBSUF',11,MONEY],['% IBS Mun.','pIBSMun',8,PCT],['IBS Mun.','vIBSMun',11,MONEY],['IBS total','vIBS',11,MONEY],
+    ['% CBS','pCBS',8,PCT],['CBS','vCBS',11,MONEY],['IS','vIS',10,MONEY],['Tributos aprox.','vTotTrib',12,MONEY]];
+  sheet(wb,'Itens',I,notes.flatMap(x=>x.itens.map(i=>({...i,nItem:num(i.nItem),chave:x.chave,nNF:num(x.nNF),dEmi:dt(x.dhEmi),tipo:x.tpNF==='0'?'Entrada':'Saída',emitNome:x.emitNome,destNome:x.destNome,sit:sit(x)}))));
+  if(bad.length)sheet(wb,'Ocorrências',[['Arquivo','name',40],['Motivo','why',80]],bad);
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  a.href=u;a.download=`XML Fiscal ${notes.length} notas ${stamp}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+
+// eventos
+const tray=$('tray');
+['dragenter','dragover'].forEach(ev=>tray.addEventListener(ev,e=>{e.preventDefault();tray.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>tray.addEventListener(ev,e=>{e.preventDefault();tray.classList.remove('over')}));
+tray.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(!tray.contains(e.target))addFiles([...e.dataTransfer.files])});
+$('pick').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+$('skipcan').addEventListener('change',render);
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const x of b.parentElement.children)x.setAttribute('aria-selected',x===b);view()});
+$('dl').addEventListener('click',async()=>{$('dl').disabled=true;try{await excel()}catch(e){toast('Não foi possível gerar a planilha: '+e.message)}finally{$('dl').disabled=!notes.length}});
+$('clear').addEventListener('click',()=>{notes=[];events=[];bad=[];render()});
+render();
+}
+</script>
+</body>
+</html>

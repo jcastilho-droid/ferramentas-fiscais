@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de DANFSe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: ferramenta de trabalho do fiscal — direta, calma, precisa.
+   IDEA: a mesa do conferente: a bandeja onde os XMLs caem e a folha do DANFSe que sai impressa ao lado.
+   PICTURE: a própria folha do DANFSe renderizada em tamanho grande, como papel sobre a mesa.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   LAYOUT: bandeja e opções à esquerda, folha à direita; abaixo, a lista das notas do lote. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
+  --line:light-dark(#e3e5ea,#262a3a);--soft:light-dark(#f4f5f8,#151726);--blue:light-dark(#1d2bd8,#8f98ff);
+  --blue-soft:light-dark(#eceefe,#1c2050);--paper:#fff;--ok:light-dark(#127a3e,#5fd08e);--bad:light-dark(#b42318,#ff8a7d);
+  --desk:light-dark(#eef0f5,#11131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+h2{font-size:22px;line-height:1.2}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:62ch}
+.lock{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--ok);margin-top:12px}
+.lock svg{width:16px;height:16px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tray{display:block;border:2px dashed var(--blue);background:var(--blue-soft);border-radius:14px;padding:32px 22px;text-align:center;cursor:pointer;transition:transform .15s,background .15s;position:relative}
+.tray.over{transform:scale(1.015);background:light-dark(#dfe3fd,#252b66)}
+.tray svg{width:64px;height:64px;color:var(--blue)}
+.tray b{display:block;font-size:19px;margin:10px 0 4px}
+.tray span{color:var(--mut);font-size:14px}
+.tray input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.opts{margin-top:20px;display:grid;gap:16px}
+.lbl{font-size:14px;font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;background:var(--soft)}
+.seg button{flex:1 1 0;min-height:40px;border:0;border-radius:7px;background:transparent;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;white-space:nowrap;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600;color:var(--blue)}
+.how{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:14px}.how p{margin:0 0 6px;color:var(--mut)}.how ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff4dc,#33260e);color:light-dark(#7a4a00,#f4c26b);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.warnbox b{font-weight:600}
+.pill.can{background:light-dark(#fde6e3,#3a1714);color:var(--bad)}.pill.sub{background:light-dark(#fff1d6,#33260e);color:light-dark(#8a5300,#f4c26b)}.pill.noev{background:var(--soft);color:var(--mut)}
+.src{display:block;font-size:12px;color:var(--mut);margin-top:3px;white-space:normal}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px;font-size:15px}
+.sw input{width:20px;height:20px;accent-color:var(--blue)}
+.status{margin-top:18px;font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.desk{background:var(--desk);border-radius:16px;padding:clamp(14px,2.5vw,28px);min-height:520px;display:flex;flex-direction:column;gap:12px}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sheethead .t{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.sheet{background:var(--paper);border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 40px -12px rgba(20,20,60,.35);aspect-ratio:210/297;width:100%;position:relative;overflow:hidden}
+.sheet canvas{width:100%;height:100%;display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8a8f9c;padding:24px;font-size:15px}
+.empty svg{width:100%;max-width:300px;height:auto;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d0e18)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn svg{width:16px;height:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.lot{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.lot .sum{color:var(--mut);font-size:15px;margin-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.on td{background:var(--blue-soft)}
+tbody tr{cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.who{font-weight:500}.who small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.ok{background:light-dark(#e3f4ea,#143222);color:var(--ok)}
+.pill.err{background:light-dark(#fde6e3,#3a1714);color:var(--bad)}
+.pill.wait{background:var(--soft);color:var(--mut)}
+.errmsg{font-size:13px;color:var(--bad);margin-top:3px}
+.noitems{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;z-index:9;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+footer{color:var(--mut);font-size:13px}
+footer a{color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
+.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--fg,var(--ink));text-decoration:none;margin-right:auto}
+.topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
+.topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="../">Ferramentas Fiscais</a>
+  <a class="l" href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>
+  <a class="l on" href="./">Gerador de DANFSe</a>
+  <a class="l" href="../xml-fiscal/">XML Fiscal</a>
+</div></nav>
+<header class="band"><div class="wrap">
+  <h1>Gerador de DANFSe</h1>
+  <p class="lede">Arraste os XMLs das NFS-e e receba o DANFSe em PDF no padrão nacional (NT 008), um por nota ou todos num .zip.</p>
+  <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os XMLs são processados no seu navegador e não são enviados para nenhum servidor.</div>
+</div></header>
+
+<main class="band" style="padding-top:20px"><div class="wrap grid">
+  <section>
+    <label class="tray" id="tray">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 6h20l12 12v38a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="var(--bg)"/><path d="M38 6v12h12"/><path d="M23 34l-4 4 4 4M41 34l4 4-4 4M35 31l-6 14"/></svg>
+      <b>Solte os XMLs aqui</b>
+      <span>Notas e eventos juntos: vários .xml de uma vez ou um .zip com eles.</span>
+      <input type="file" id="pick" multiple accept=".xml,.zip,text/xml,application/xml,application/zip">
+    </label>
+    <div class="opts">
+      <div class="how">
+        <div class="lbl">Como a situação de cada nota é definida</div>
+        <p>A página procura, entre os arquivos soltos, os XMLs de evento ligados a cada nota pela chave de acesso:</p>
+        <ul><li><b>Cancelamento</b> (inclusive por análise fiscal ou de ofício): o PDF sai como <b>cancelada</b>.</li>
+        <li><b>Cancelamento por substituição</b>: o PDF sai como <b>substituída</b>.</li>
+        <li><b>Nenhum evento</b>: o PDF sai como válido, com um alerta para conferir a nota no portal.</li></ul>
+      </div>
+      <label class="sw"><input type="checkbox" id="canhoto" checked> Incluir canhoto de recebimento</label>
+    </div>
+    <div class="status" id="status"><span id="stxt">Carregando o gerador…</span><div class="bar"><i id="sbar"></i></div></div>
+  </section>
+
+  <section class="desk" aria-label="Pré-visualização">
+    <div class="sheethead">
+      <div class="t" id="ptitle">Pré-visualização</div>
+      <div class="pager" id="pager" hidden><button class="btn sm" id="pprev" aria-label="Página anterior">‹</button><span id="pnum">1 / 1</span><button class="btn sm" id="pnext" aria-label="Próxima página">›</button></div>
+    </div>
+    <div class="sheet" id="sheet">
+      <canvas id="cv" hidden></canvas>
+      <div class="empty" id="empty"><div>
+        <svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#c9ccd6" stroke-width="2"><rect x="20" y="16" width="260" height="30" rx="3"/><rect x="20" y="56" width="125" height="44" rx="3"/><rect x="155" y="56" width="125" height="44" rx="3"/><rect x="20" y="110" width="260" height="34" rx="3"/><rect x="20" y="154" width="170" height="30" rx="3"/><rect x="200" y="154" width="80" height="30" rx="3"/></g><g fill="#dfe1e8"><rect x="30" y="26" width="90" height="10" rx="2"/><rect x="30" y="66" width="70" height="7" rx="2"/><rect x="30" y="80" width="100" height="7" rx="2"/><rect x="165" y="66" width="70" height="7" rx="2"/><rect x="165" y="80" width="95" height="7" rx="2"/><rect x="30" y="122" width="180" height="8" rx="2"/></g><rect x="236" y="22" width="36" height="18" rx="2" fill="#1d2bd8" opacity=".18"/></svg>
+        O DANFSe da nota selecionada aparece aqui.
+      </div></div>
+    </div>
+    <div class="acts"><button class="btn pri" id="dlone" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Baixar este PDF</button></div>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="lot">
+    <div><h2>Notas do lote</h2><div class="sum" id="sum">Nenhuma nota ainda.</div></div>
+    <div class="acts">
+      <button class="btn" id="clear" disabled>Limpar lista</button>
+      <button class="btn pri" id="dlall" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Baixar todos (.zip)</button>
+    </div>
+  </div>
+  <div id="warn"></div><div id="list"><div class="noitems">Os XMLs que você soltar aparecem aqui, com prestador, tomador e valor.</div></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+  Gerado com o motor oficial de DANFSe da Receita Federal (licença MIT), compilado para rodar no navegador. Confira sempre a autenticidade da nota no <a href="https://www.nfse.gov.br/consultapublica">Portal Nacional da NFS-e</a>.
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="wasm_exec.js"></script>
+<script src="../assets/jszip.min.js"></script>
+<script src="pdf.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>isNaN(v)?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtDoc=d=>!d?'':d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):d.length===11?d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4'):d;
+const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const STC_NAME=['','-SUBSTITUIDA','-CANCELADA'];
+
+let dlState='pending',wasmReady=false,items=[],events=[],sel=-1,seq=0,downloads=null,pdfDoc=null,page=1;
+const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
+const setStatus=(txt,p)=>{$('stxt').textContent=txt;$('sbar').style.width=(p??0)+'%';$('sbar').parentElement.hidden=p==null};
+
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'}
+
+async function loadWasm(){
+  try{
+    const res=await fetch('danfse.wasm');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const total=+res.headers.get('Content-Length')||0,est=total||2500000;
+    const reader=res.body.getReader();const chunks=[];let got=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;
+      setStatus(`Carregando o gerador… ${(got/1048576).toFixed(1)} MB`,Math.min(95,got/(total||Math.max(est,got*1.2))*100))}
+    const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+    const go=new Go();const {instance}=await WebAssembly.instantiate(buf,go.importObject);go.run(instance);
+    for(let i=0;i<50&&!window.danfseWasm;i++)await new Promise(r=>setTimeout(r,40));
+    if(!window.danfseWasm||!danfseWasm.ready)throw new Error(window.danfseWasm?.error||'motor não iniciou');
+    wasmReady=true;setStatus('Pronto. Solte os XMLs.',null);processPending();
+  }catch(e){setStatus('Não foi possível carregar o gerador neste navegador ('+e.message+'). Recarregue a página.',null);$('stxt').style.color='var(--bad)'}
+}
+
+// códigos de evento (Anexo II do leiaute da NFS-e nacional) que mudam a situação impressa no DANFSe
+const EVT={e101101:{stc:2,txt:'Cancelamento'},e105104:{stc:2,txt:'Cancelamento deferido por análise fiscal'},
+  e305101:{stc:2,txt:'Cancelamento por ofício'},e105102:{stc:1,txt:'Cancelamento por substituição'}};
+const byTag=(root,tag)=>root?[...root.getElementsByTagName('*')].find(e=>e.localName===tag):null;
+const txt=(root,tag)=>byTag(root,tag)?.textContent?.trim()||'';
+function classify(xml){
+  const d=new DOMParser().parseFromString(xml,'application/xml');
+  if(d.getElementsByTagName('parsererror').length)return {kind:'bad',bad:'O arquivo não é um XML válido.'};
+  const ped=byTag(d,'infPedReg');
+  if(ped){
+    const code=[...ped.children].map(e=>e.localName).find(n=>/^e\d{6}$/.test(n));
+    return {kind:'event',chave:txt(ped,'chNFSe').replace(/\D/g,''),code,known:EVT[code]||null,dh:txt(ped,'dhEvento'),
+      subst:txt(ped,'chSubstituta').replace(/\D/g,''),desc:txt(byTag(ped,code),'xDesc')};
+  }
+  return {kind:'note',info:parseInfo(d)};
+}
+function parseInfo(d){
+  const g=(root,tag)=>root?.getElementsByTagName(tag)[0]?.textContent?.trim()||'';
+  const inf=d.getElementsByTagName('infNFSe')[0];
+  if(!inf)return {bad:'Não parece ser o XML de uma NFS-e do padrão nacional (falta infNFSe).'};
+  const emit=inf.getElementsByTagName('emit')[0],toma=inf.getElementsByTagName('toma')[0];
+  const vals=[...inf.children].find(e=>e.localName==='valores');
+  return {num:g(inf,'nNFSe'),comp:g(inf,'dCompet'),chave:(inf.getAttribute('Id')||'').replace(/\D/g,''),
+    prest:g(emit,'xNome'),prestDoc:g(emit,'CNPJ')||g(emit,'CPF'),toma:g(toma,'xNome'),tomaDoc:g(toma,'CNPJ')||g(toma,'CPF')||g(toma,'NIF'),
+    vServ:parseFloat(g(inf,'vServ')),vLiq:parseFloat(g(vals,'vLiq'))};
+}
+
+const human=m=>{
+  if(/expected element type <NFSe>/i.test(m))return 'O XML não é de uma NFS-e do padrão nacional (a raiz precisa ser <NFSe>).';
+  if(/exceeds maximum size/i.test(m))return 'XML maior que 5 MB.';
+  return m.replace(/^PDF generation failed:\s*/,'Erro ao gerar: ');
+};
+
+// liga os eventos às notas pela chave e define a situação de cada uma
+function resolve(){
+  for(const it of items){
+    if(it.info?.bad)continue;
+    const evs=events.filter(e=>e.chave&&e.chave===it.info.chave&&e.known);
+    const sub=evs.find(e=>e.known.stc===1),can=evs.find(e=>e.known.stc===2);
+    const ev=sub||can||null,nstc=ev?ev.known.stc:0;
+    if(it.stc!==nstc&&it.state==='ok')it.state='wait';
+    it.stc=nstc;it.ev=ev;
+  }
+  for(const e of events)e.matched=items.some(it=>it.info?.chave&&it.info.chave===e.chave);
+}
+
+function generate(it){
+  const can=$('canhoto').checked,stc=it.stc||0;
+  it.opts=stc+'|'+can;
+  const r=danfseWasm.gerarPdf(JSON.stringify({xml:it.xml,stc,canhoto:can}));
+  if(r.error){it.state='err';it.err=human(r.error);it.pdf=null;return}
+  const bin=atob(r.pdf),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  it.pdf=u;it.state='ok';it.err='';
+}
+
+async function processPending(){
+  if(!wasmReady)return;
+  const pend=items.filter(i=>i.state==='wait');
+  for(let k=0;k<pend.length;k++){
+    setStatus(`Gerando ${k+1} de ${pend.length}…`,(k/pend.length)*100);
+    await new Promise(r=>setTimeout(r,0));
+    try{generate(pend[k])}catch(e){pend[k].state='err';pend[k].err='Erro inesperado: '+e.message}
+  }
+  if(pend.length){const ok=pend.filter(i=>i.state==='ok').length;setStatus(`${ok} de ${pend.length} PDF${pend.length>1?'s':''} gerado${pend.length>1?'s':''}.`,null);
+    if(sel<0||!items[sel]){const f=items.findIndex(i=>i.state==='ok');if(f>=0)select(f)}else select(sel)}
+  render();
+}
+
+async function addFiles(files){
+  const add=(name,xml)=>{const c=classify(xml);
+    if(c.kind==='event'){if(!events.some(e=>e.chave===c.chave&&e.code===c.code))events.push({...c,name});return}
+    if(c.kind==='note'&&c.info.chave&&items.some(i=>i.info?.chave===c.info.chave)){toast(`${name}: essa nota já está na lista.`);return}
+    const info=c.kind==='bad'?{bad:c.bad}:c.info;
+    items.push({id:++seq,name,xml,info,stc:0,ev:null,state:info.bad?'err':'wait',err:info.bad||'',pdf:null})};
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){
+      try{const z=await JSZip.loadAsync(f);const xs=Object.values(z.files).filter(e=>!e.dir&&/\.xml$/i.test(e.name)&&!/__MACOSX/.test(e.name));
+        if(!xs.length)toast(`${f.name} não tem nenhum XML dentro.`);
+        for(const e of xs)add(e.name.split('/').pop(),await e.async('string'))}
+      catch(e){toast(`Não consegui abrir ${f.name}.`)}
+    }else if(/\.xml$/i.test(f.name)||/xml/.test(f.type)){add(f.name,await f.text())}
+    else toast(`${f.name} foi ignorado: envie .xml ou .zip.`);
+  }
+  resolve();render();processPending();
+}
+
+function render(){
+  const ok=items.filter(i=>i.state==='ok'),err=items.filter(i=>i.state==='err');
+  const tot=ok.filter(i=>!i.stc).reduce((s,i)=>s+(isNaN(i.info.vServ)?0:i.info.vServ),0),nCan=ok.filter(i=>i.stc).length;
+  $('sum').textContent=items.length?`${items.length} nota${items.length>1?'s':''} · ${ok.length} PDF${ok.length!==1?'s':''} pronto${ok.length!==1?'s':''}${err.length?` · ${err.length} com erro`:''}${nCan?` · ${nCan} cancelada${nCan>1?'s':''} ou substituída${nCan>1?'s':''}`:''} · ${brl(tot)} em notas válidas`:'Nenhuma nota ainda.';
+  $('dlall').disabled=!ok.length||!downloads;$('clear').disabled=!items.length&&!events.length;
+  const notes=items.filter(i=>!i.info?.bad),noev=notes.filter(i=>!i.ev).length;
+  const orphan=events.filter(e=>!e.matched),unknown=events.filter(e=>e.matched&&!e.known);
+  const w=[];
+  if(noev)w.push(`<b>${noev} nota${noev>1?'s':''} sem evento de cancelamento ou substituição</b> ${noev>1?'foram geradas':'foi gerada'} como válida${noev>1?'s':''}. Se tiver o XML do evento, solte-o aqui; se não, confira a situação no Portal Nacional antes de usar o PDF.`);
+  if(orphan.length)w.push(`<b>${orphan.length} evento${orphan.length>1?'s':''} sem a nota correspondente</b> no lote: ${orphan.map(e=>esc(e.name)).join(', ')}. Solte o XML da nota para aplicar.`);
+  if(unknown.length)w.push(`${unknown.length} evento${unknown.length>1?'s':''} de outro tipo (ex.: pedido de análise fiscal ou cancelamento indeferido) não ${unknown.length>1?'mudam':'muda'} a situação da nota.`);
+  if(dlState==='none'&&items.length)w.unshift('<b>O download não está liberado no modo em que você abriu esta página.</b> Os PDFs são gerados e aparecem na prévia, mas o Claude bloqueia downloads quando a página é aberta só para visualização. Peça a quem compartilhou um acesso que permita baixar arquivos.');
+  $('warn').innerHTML=w.map(x=>`<div class="warnbox"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div>${x}</div></div>`).join('');
+  if(!items.length&&events.length){$('list').innerHTML=`<div class="noitems">${events.length} evento${events.length>1?'s':''} carregado${events.length>1?'s':''}. Solte agora os XMLs das notas.</div>`;return}
+  if(!items.length){$('list').innerHTML='<div class="noitems">Os XMLs que você soltar aparecem aqui, com prestador, tomador e valor.</div>';return}
+  $('list').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th style="white-space:nowrap">Nº NFS-e</th><th>Competência</th><th>Prestador</th><th>Tomador</th><th class="n">Valor do serviço</th><th>Situação da nota</th><th>PDF</th><th></th></tr></thead><tbody>${items.map((it,i)=>{
+    const f=it.info||{};
+    return `<tr data-i="${i}" class="${i===sel?'on':''}"><td class="n" style="text-align:left">${esc(f.num||'—')}</td><td>${esc(fmtDate(f.comp))}</td>
+    <td class="who">${esc(f.prest||it.name)}<small>${esc(fmtDoc(f.prestDoc))}</small></td>
+    <td class="who">${esc(f.toma||'—')}<small>${esc(fmtDoc(f.tomaDoc))}</small></td>
+    <td class="n">${esc(brl(f.vServ))}</td>
+    <td>${it.info?.bad?'':sitCell(it)}</td>
+    <td>${it.state==='ok'?'<span class="pill ok">Pronto</span>':it.state==='err'?`<span class="pill err">Erro</span><div class="errmsg">${esc(it.err)}</div>`:'<span class="pill wait">Na fila</span>'}</td>
+    <td class="n">${it.state==='ok'&&downloads?`<button class="btn sm" data-dl="${i}">Baixar</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+
+function sitCell(it){
+  if(!it.ev)return '<span class="pill noev">Válida (sem evento)</span><span class="src">Confira no Portal Nacional</span>';
+  const when=fmtDate(it.ev.dh);
+  if(it.ev.known.stc===1)return `<span class="pill sub">Substituída</span><span class="src">${esc(it.ev.known.txt)}${when?' em '+esc(when):''}</span>`;
+  return `<span class="pill can">Cancelada</span><span class="src">${esc(it.ev.known.txt)}${when?' em '+esc(when):''}</span>`;
+}
+
+function fname(it){
+  const f=it.info||{};const base=f.num?`DANFSe ${f.num}${f.prest?' - '+f.prest:''}`:it.name.replace(/\.xml$/i,'');
+  return base.replace(/[\\/:*?"<>|&#']/g,'').replace(/\s+/g,' ').trim().slice(0,120)+STC_NAME[+it.opts?.split('|')[0]||0]+'.pdf';
+}
+
+async function select(i){
+  sel=i;const it=items[i];render();
+  if(!it||it.state!=='ok'){$('dlone').disabled=true;return}
+  $('ptitle').textContent=`NFS-e ${it.info.num||''} · ${it.info.prest||it.name}`;
+  $('dlone').disabled=!downloads;
+  if(!window.pdfjsLib){$('empty').firstElementChild.lastChild.textContent=' PDF gerado. Use “Baixar este PDF” para abrir.';return}
+  try{pdfDoc=await pdfjsLib.getDocument({data:it.pdf.slice()}).promise;page=1;$('pager').hidden=pdfDoc.numPages<2;drawPage()}
+  catch(e){$('empty').firstElementChild.lastChild.textContent=' Não foi possível mostrar a prévia, mas o PDF foi gerado.'}
+}
+const cv=$('cv');
+async function drawPage(){
+  if(!pdfDoc)return;const pg=await pdfDoc.getPage(page);
+  const w=$('sheet').clientWidth,vp0=pg.getViewport({scale:1}),scale=(w/vp0.width)*(window.devicePixelRatio||1);
+  const vp=pg.getViewport({scale});cv.width=vp.width;cv.height=vp.height;
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  cv.hidden=false;$('empty').hidden=true;$('pnum').textContent=`${page} / ${pdfDoc.numPages}`;
+}
+const ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawPage,150)});ro.observe($('sheet'));
+
+async function save(filename,data){
+  if(!downloads){toast('Download indisponível nesta visualização.');return}
+  try{await downloads.save({filename,data});}
+  catch(e){if(e?.code==='declined')return;if(e?.code==='rate_limited'){toast('Já há um download aguardando confirmação.');return}
+    if(e?.code==='host_unavailable'){toast('Este app não salva arquivos. Abra a página no navegador do computador.');return}
+    toast('Não foi possível baixar ('+(e?.code||'erro')+').')}
+}
+
+// eventos
+const tray=$('tray');
+['dragenter','dragover'].forEach(ev=>tray.addEventListener(ev,e=>{e.preventDefault();tray.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>tray.addEventListener(ev,e=>{e.preventDefault();tray.classList.remove('over')}));
+tray.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(!tray.contains(e.target))addFiles([...e.dataTransfer.files])});
+$('pick').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+$('canhoto').addEventListener('change',regen);
+function regen(){for(const it of items)if(!it.info?.bad)it.state='wait';processPending()}
+$('list').addEventListener('click',e=>{const d=e.target.closest('[data-dl]');if(d){e.stopPropagation();const it=items[+d.dataset.dl];save(fname(it),new Blob([it.pdf],{type:'application/pdf'}));return}
+  const tr=e.target.closest('tr[data-i]');if(tr)select(+tr.dataset.i)});
+$('dlone').addEventListener('click',()=>{const it=items[sel];if(it?.pdf)save(fname(it),new Blob([it.pdf],{type:'application/pdf'}))});
+$('dlall').addEventListener('click',async()=>{
+  const ok=items.filter(i=>i.state==='ok');if(!ok.length)return;
+  if(ok.length===1){save(fname(ok[0]),new Blob([ok[0].pdf]));return}
+  const z=new JSZip(),used=new Set();
+  for(const it of ok){let n=fname(it),k=2;while(used.has(n))n=fname(it).replace(/\.pdf$/,` (${k++}).pdf`);used.add(n);z.file(n,it.pdf)}
+  const blob=await z.generateAsync({type:'blob'});save(`DANFSe ${ok.length} notas.zip`,blob);
+});
+$('clear').addEventListener('click',()=>{items=[];events=[];$('warn').innerHTML='';sel=-1;pdfDoc=null;cv.hidden=true;$('empty').hidden=false;$('pager').hidden=true;$('ptitle').textContent='Pré-visualização';$('dlone').disabled=true;render()});
+$('pprev').addEventListener('click',()=>{if(page>1){page--;drawPage()}});
+$('pnext').addEventListener('click',()=>{if(pdfDoc&&page<pdfDoc.numPages){page++;drawPage()}});
+
+// download direto do navegador (versão site)
+downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);return {status:'saved'}}};
+dlState='ok';
+loadWasm();
+}
+</script>
+</body>
+</html>
