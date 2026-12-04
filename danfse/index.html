@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="t-danfse">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -106,6 +106,8 @@ footer a{color:var(--blue)}
 .empty>div>svg{margin:0!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="../assets/visual.css">
+<script src="../assets/visual.js"></script>
 </head>
 <body>
 <nav class="topnav"><div class="wrap">
@@ -117,10 +119,10 @@ footer a{color:var(--blue)}
   <a class="l" href="../cnpj/">Busca CNPJ</a>
   <a class="l" href="../pdf/">Tudo em PDF</a>
 </div></nav>
-<header class="band"><div class="wrap hdr"><div>
-  <h1>Gerador de DANFSe</h1>
-  <p class="lede">Arraste os XMLs das NFS-e e receba o DANFSe em PDF no padrão nacional (NT 008), um por nota ou todos num .zip.</p>
+<header class="band phead"><div class="wrap hdr"><div>
+  <div class="ph"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><div class="eyebrow">NFS-e nacional · padrão NT 008</div><h1>Gerador de DANFSe</h1><p class="lede">Arraste os XMLs das NFS-e e receba o DANFSe em PDF no padrão nacional (NT 008), um por nota ou todos num .zip.</p></div></div>
   <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os XMLs são processados no seu navegador e não são enviados para nenhum servidor.</div>
+  <ol class="how3" aria-label="Como funciona"><li><span class="n">1</span><div><b>Arraste os XMLs das notas</b><small>junto com os XMLs de evento, se houver</small></div></li><li><span class="n">2</span><div><b>A situação vem dos eventos</b><small>cancelada ou substituída, sem escolha manual</small></div></li><li><span class="n">3</span><div><b>Baixe os PDFs</b><small>um por nota ou todos num .zip</small></div></li></ol>
 </div>
   <div class="topmsg" id="topmsg" role="alert" hidden></div>
 </div></header>

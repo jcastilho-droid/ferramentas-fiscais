@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="t-cnpj">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -76,6 +76,8 @@ footer{color:var(--mut);font-size:13px}footer a{color:var(--blue)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="../assets/visual.css">
+<script src="../assets/visual.js"></script>
 </head>
 <body>
 <nav class="topnav"><div class="wrap">
@@ -88,9 +90,9 @@ footer{color:var(--mut);font-size:13px}footer a{color:var(--blue)}
   <a class="l" href="../pdf/">Tudo em PDF</a>
 </div></nav>
 
-<header class="band"><div class="wrap">
-  <h1>Busca CNPJ</h1>
-  <p class="lede">Consulte um ou centenas de CNPJs e baixe os dados cadastrais em Excel: razão social, situação, endereço, CNAEs, Simples Nacional, MEI e quadro de sócios.</p>
+<header class="band phead"><div class="wrap">
+  <div class="ph"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span><div><div class="eyebrow">Dados públicos da Receita</div><h1>Busca CNPJ</h1><p class="lede">Consulte um ou centenas de CNPJs e baixe os dados cadastrais em Excel: razão social, situação, endereço, CNAEs, Simples Nacional, MEI e quadro de sócios.</p></div></div>
+  <ol class="how3" aria-label="Como funciona"><li><span class="n">1</span><div><b>Cole os CNPJs</b><small>um ou centenas, com ou sem pontuação</small></div></li><li><span class="n">2</span><div><b>Acompanhe a busca</b><small>fichas com situação, endereço e sócios</small></div></li><li><span class="n">3</span><div><b>Baixe a planilha</b><small>tudo num Excel pronto para filtrar</small></div></li></ol>
 </div></header>
 
 <main class="band" style="padding-top:16px"><div class="wrap grid">

@@ -31,3 +31,7 @@ A página `consultas/` busca os dados em `../../calculadora-cbs-ibs/dados/`, ent
 ## Publicação
 
 GitHub Pages servindo a branch `main`, pasta raiz.
+
+## Visual
+
+`assets/visual.css` e `assets/visual.js` são comuns a todas as páginas: cor de cada ferramenta, cabeçalho com ícone e passo a passo, e o botão de modo noturno (segue o sistema até a pessoa escolher; a escolha fica salva no navegador).

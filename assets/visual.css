@@ -1,0 +1,35 @@
+/* Camada visual comum do portal: cor de cada ferramenta, cabeçalho com ícone e passo a passo, botão de tema. */
+html.t-consultas{--blue:light-dark(#5b34c7,#b39dff);--blue-soft:light-dark(#efeafd,#241a45)}
+html.t-danfse{--blue:light-dark(#0a7f86,#5cd0d6);--blue-soft:light-dark(#e3f5f6,#0f2d30)}
+html.t-xml{--blue:light-dark(#157a4a,#66d69a);--blue-soft:light-dark(#e4f4ea,#12301f)}
+html.t-cnpj{--blue:light-dark(#b9520a,#ffab66);--blue-soft:light-dark(#fdeedf,#3a240f)}
+html.t-pdf{--blue:light-dark(#b8263f,#ff8fa3);--blue-soft:light-dark(#fbe6ea,#3b1720)}
+:root{--ac-calc:light-dark(#1d2bd8,#8f98ff);--ac-consultas:light-dark(#5b34c7,#b39dff);--ac-danfse:light-dark(#0a7f86,#5cd0d6);--ac-xml:light-dark(#157a4a,#66d69a);--ac-cnpj:light-dark(#b9520a,#ffab66);--ac-pdf:light-dark(#b8263f,#ff8fa3)}
+body{transition:background-color .2s,color .2s}
+
+.temabtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px 'Public Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.temabtn:hover{border-color:var(--blue);color:var(--blue)}
+.temabtn svg{width:17px;height:17px;flex:none}
+@media(max-width:700px){.temabtn span{display:none}.temabtn{width:36px;padding:0;justify-content:center}}
+.topnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.topnav a.l.on{color:var(--blue);font-weight:600}
+
+.phead{background:radial-gradient(900px 300px at 88% -60px,color-mix(in srgb,var(--blue) 16%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--blue) 6%,transparent),transparent 85%);border-bottom:1px solid var(--line);padding-bottom:clamp(22px,3vw,36px)!important}
+.phead+main{padding-top:clamp(22px,3vw,34px)!important}
+.ph{display:flex;gap:20px;align-items:flex-start}
+.pico{flex:none;width:64px;height:64px;border-radius:18px;background:var(--blue);color:light-dark(#fff,#0d0e18);display:grid;place-items:center;box-shadow:0 12px 26px -12px var(--blue);margin-top:4px}
+.pico svg{width:32px;height:32px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);letter-spacing:.03em;margin-bottom:6px;text-transform:uppercase}
+.how3{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;margin:22px 0 0;max-width:960px}
+.how3 li{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.how3 .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:700;display:grid;place-items:center;font-size:14px}
+.how3 b{display:block;font-size:14px;line-height:1.3}
+.how3 small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px}
+@media(max-width:760px){.how3{grid-template-columns:minmax(0,1fr)}.ph{gap:14px}.pico{width:48px;height:48px;border-radius:14px}.pico svg{width:24px;height:24px}}
+
+/* toques comuns */
+.tray{transition:transform .15s,background .15s,border-color .15s}
+.tray:hover{transform:translateY(-1px)}
+.btn.pri{box-shadow:0 8px 18px -10px var(--blue)}
+.btn.pri:hover{filter:brightness(1.08)}
+@media(prefers-reduced-motion:reduce){body,.tray{transition:none}.tray:hover{transform:none}}
