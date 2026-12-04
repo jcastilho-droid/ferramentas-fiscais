@@ -187,6 +187,7 @@ function parseFile(name,xml){
   if(!inf){
     if(desc(d,'infCte'))bad.push({name,why:'É um CT-e. Esta ferramenta lê NF-e e NFC-e.'});
     else if(desc(d,'infNFSe')||desc(d,'infDPS'))bad.push({name,why:'É uma NFS-e. Use o Gerador de DANFSe.'});
+    else if(desc(d,'ChaveNFe')&&desc(d,'CodigoVerificacao'))bad.push({name,why:'É uma NFS-e da Prefeitura de São Paulo (layout municipal), não uma NF-e.'});
     else bad.push({name,why:'Não é o XML de uma NF-e.'});
     return;
   }

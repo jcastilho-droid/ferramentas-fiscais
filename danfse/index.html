@@ -217,7 +217,15 @@ function classify(xml){
 function parseInfo(d){
   const g=(root,tag)=>root?.getElementsByTagName(tag)[0]?.textContent?.trim()||'';
   const inf=d.getElementsByTagName('infNFSe')[0];
-  if(!inf)return {bad:'Não parece ser o XML de uma NFS-e do padrão nacional (falta infNFSe).'};
+  if(!inf){
+    const r=d.documentElement,has=t=>r.getElementsByTagName(t).length>0;
+    if(has('ChaveNFe')&&has('CodigoVerificacao')){
+      const ch=g(r,'ChaveNotaNacional');
+      return {bad:'Este é o XML do layout próprio da Prefeitura de São Paulo, não o do padrão nacional, e o DANFSe só pode ser gerado a partir do XML nacional. '+(ch?`A nota tem a chave nacional ${ch}: baixe o XML dela no Portal Nacional da NFS-e (nfse.gov.br) e solte aqui. `:'')+'Para o PDF no modelo da prefeitura, use o site da NFS-e de São Paulo.',muni:true};
+    }
+    if(r.localName==='CompNfse'||has('InfNfse')||has('tcCompNfse'))return {bad:'Este é um XML no layout ABRASF, usado por emissores municipais, não o do padrão nacional. O DANFSe só pode ser gerado a partir do XML nacional: baixe-o no Portal Nacional da NFS-e (nfse.gov.br), se a nota estiver lá.',muni:true};
+    return {bad:'Não é o XML de uma NFS-e do padrão nacional.'};
+  }
   const emit=inf.getElementsByTagName('emit')[0],toma=inf.getElementsByTagName('toma')[0];
   const vals=[...inf.children].find(e=>e.localName==='valores');
   return {num:g(inf,'nNFSe'),comp:g(inf,'dCompet'),chave:(inf.getAttribute('Id')||'').replace(/\D/g,''),
