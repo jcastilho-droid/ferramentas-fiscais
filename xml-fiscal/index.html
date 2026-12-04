@@ -190,7 +190,8 @@ function parseFile(name,xml){
   }
   const inf=desc(d,'infNFe');
   if(!inf){
-    if(desc(d,'infCte'))bad.push({name,why:'É um CT-e. Esta ferramenta lê NF-e e NFC-e.'});
+    if(desc(d,'resNFe'))bad.push({name,why:'É só o resumo da NF-e (resNFe), sem itens nem impostos. Baixe o XML completo da nota.'});
+    else if(desc(d,'infCte'))bad.push({name,why:'É um CT-e. Esta ferramenta lê NF-e e NFC-e.'});
     else if(desc(d,'infNFSe')||desc(d,'infDPS'))bad.push({name,why:'É uma NFS-e. Use o Gerador de DANFSe.'});
     else if(desc(d,'ChaveNFe')&&desc(d,'CodigoVerificacao'))bad.push({name,why:'É uma NFS-e da Prefeitura de São Paulo (layout municipal), não uma NF-e.'});
     else bad.push({name,why:'Não é o XML de uma NF-e.'});
@@ -292,20 +293,38 @@ function view(){
   $('view').innerHTML=h;
 }
 
+// Lê o texto respeitando a codificação declarada (UTF-8 ou ISO-8859-1/Windows-1252) e tira o que vier antes do XML.
+function decodificar(buf){
+  const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  const cab=new TextDecoder('latin1').decode(u.subarray(0,200));
+  const m=/encoding\s*=\s*["']([\w.-]+)["']/i.exec(cab);let enc=(m?m[1]:'utf-8').toLowerCase();
+  if(/^(iso-?8859-?1|latin-?1|windows-1252|cp1252)$/.test(enc))enc='windows-1252';else enc='utf-8';
+  let txt;try{txt=new TextDecoder(enc,{fatal:enc==='utf-8'}).decode(u)}catch(e){txt=new TextDecoder('windows-1252').decode(u)}
+  txt=txt.replace(/^\uFEFF/,'');const i=txt.indexOf('<');return i>0?txt.slice(i):txt;
+}
+function ler(nome,buf){try{parseFile(nome,decodificar(buf))}catch(e){console.error(nome,e);bad.push({name:nome,why:'Não consegui ler este XML ('+(e.message||e)+').'})}}
+async function abrirZip(nome,dados,pausa){
+  let z;try{z=await JSZip.loadAsync(dados)}catch(e){bad.push({name:nome,why:'Não consegui abrir o .zip (arquivo corrompido ou com senha).'});return}
+  const es=Object.values(z.files).filter(e=>!e.dir&&!/__MACOSX|\/\._/.test(e.name));
+  const xs=es.filter(e=>/\.xml$/i.test(e.name)),zs=es.filter(e=>/\.zip$/i.test(e.name));
+  if(!xs.length&&!zs.length)toast(`${nome} não tem nenhum XML dentro.`);
+  for(const e of xs){ler(e.name.split('/').pop(),await e.async('uint8array'));await pausa()}
+  for(const e of zs)await abrirZip(e.name.split('/').pop(),await e.async('uint8array'),pausa);
+}
 async function addFiles(files){
   $('status').textContent='Lendo arquivos…';
-  let count=0;
-  for(const f of files){
-    if(/\.zip$/i.test(f.name)){
-      try{const z=await JSZip.loadAsync(f);const xs=Object.values(z.files).filter(e=>!e.dir&&/\.xml$/i.test(e.name)&&!/__MACOSX/.test(e.name));
-        if(!xs.length)toast(`${f.name} não tem nenhum XML dentro.`);
-        for(const e of xs){parseFile(e.name.split('/').pop(),await e.async('string'));if(++count%200===0){$('status').textContent=`Lendo… ${count} arquivos`;await new Promise(r=>setTimeout(r))}}}
-      catch(e){bad.push({name:f.name,why:'Não consegui abrir o .zip.'})}
-    }else if(/\.xml$/i.test(f.name)||/xml/.test(f.type)){parseFile(f.name,await f.text());if(++count%200===0){$('status').textContent=`Lendo… ${count} arquivos`;await new Promise(r=>setTimeout(r))}}
-    else bad.push({name:f.name,why:'Não é .xml nem .zip.'});
+  let count=0;const pausa=async()=>{if(++count%200===0){$('status').textContent=`Lendo… ${count} arquivos`;await new Promise(r=>setTimeout(r))}};
+  try{
+    for(const f of files){
+      if(/\.zip$/i.test(f.name))await abrirZip(f.name,f,pausa);
+      else if(/\.xml$/i.test(f.name)||/xml/.test(f.type)){ler(f.name,await f.arrayBuffer());await pausa()}
+      else if(/\.(rar|7z)$/i.test(f.name))bad.push({name:f.name,why:'Arquivo .rar ou .7z: descompacte e solte os XMLs, ou use um .zip.'});
+      else bad.push({name:f.name,why:'Não é .xml nem .zip.'});
+    }
+  }finally{
+    notes.sort((a,b)=>(a.dhEmi||'').localeCompare(b.dhEmi||'')||(+a.nNF)-(+b.nNF));
+    render();
   }
-  notes.sort((a,b)=>(a.dhEmi||'').localeCompare(b.dhEmi||'')||(+a.nNF)-(+b.nNF));
-  render();
 }
 
 // planilha
