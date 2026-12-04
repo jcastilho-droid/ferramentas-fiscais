@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consultas CBS/IBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: obra de consulta do fiscal — precisa, sem enfeite, com a fonte sempre à vista.
+   IDEA: um código tributário de bolso com índice remissivo: busca no topo, verbetes abaixo.
+   PICTURE: a própria ficha do verbete aberta grande, com a alíquota efetiva em destaque.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   LAYOUT: abas de consulta; em cada uma, busca e lista à esquerda, ficha do item à direita. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
+  --line:light-dark(#e3e5ea,#262a3a);--soft:light-dark(#f4f5f8,#151726);--blue:light-dark(#1d2bd8,#8f98ff);
+  --blue-soft:light-dark(#eceefe,#1c2050);--ok:light-dark(#127a3e,#5fd08e);--bad:light-dark(#b42318,#ff8a7d);
+  --warn:light-dark(#8a5300,#f4c26b);--warn-soft:light-dark(#fff4dc,#33260e);--ok-soft:light-dark(#e3f4ea,#143222);--bad-soft:light-dark(#fde6e3,#3a1714);
+  --desk:light-dark(#eef0f5,#11131f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+h2{font-size:24px;line-height:1.2}
+h3{font-size:18px;line-height:1.25}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
+.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
+.topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
+header.band{padding-bottom:8px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:70ch}
+.meta{font-size:13px;color:var(--mut);margin-top:10px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap;margin-bottom:20px}
+.tabs a{text-decoration:none;font-size:15px;font-weight:500;color:var(--mut);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a.on{color:var(--blue);border-bottom-color:var(--blue)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field label,.lbl{font-size:14px;font-weight:600}
+input[type=search],input[type=text],input[type=number],input[type=date],select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.list{border:1px solid var(--line);border-radius:12px;max-height:560px;overflow:auto}
+.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);padding:11px 14px;cursor:pointer}
+.list button:last-child{border-bottom:0}
+.list button:hover{background:var(--soft)}
+.list button.on{background:var(--blue-soft)}
+.list .c{font-weight:600;font-variant-numeric:tabular-nums}
+.list small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.count{font-size:13px;color:var(--mut);margin:0 0 8px}
+.card{background:var(--desk);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
+.card .code{font:600 clamp(30px,4vw,42px)/1 Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
+.card .desc{margin:8px 0 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:14px 0}
+.facts div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.facts span{display:block;font-size:13px;color:var(--mut)}
+.facts b{font-weight:600;font-variant-numeric:tabular-nums}
+.rate{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rate div{background:var(--bg);border-radius:10px;padding:12px;box-shadow:inset 0 0 0 1px var(--blue)}
+.rate span{display:block;font-size:13px;color:var(--blue)}
+.rate b{font:600 24px Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
+.rate small{display:block;font-size:12px;color:var(--mut)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap;background:var(--bg);color:var(--mut)}
+.pill.b{background:var(--blue-soft);color:var(--blue)}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.w{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.empty{color:var(--mut);padding:24px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.cls{display:grid;gap:8px;margin-top:10px}
+.cls a{display:block;background:var(--bg);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink);border:1px solid transparent}
+.cls a:hover{border-color:var(--blue)}
+.cls a b{font-variant-numeric:tabular-nums}
+.cls a small{display:block;color:var(--mut);font-size:13px}
+.bline{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bline label{font-size:15px}.bline label small{display:block;color:var(--mut);font-size:12px}
+.bline input{text-align:right}
+.sign{display:inline-block;width:18px;font-weight:600;color:var(--blue)}
+.sign.m{color:var(--bad)}
+.result{font:600 clamp(30px,4vw,40px)/1.1 Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
+.tray{display:block;border:2px dashed var(--blue);background:var(--blue-soft);border-radius:14px;padding:28px 20px;text-align:center;cursor:pointer;position:relative}
+.tray.over{background:light-dark(#dfe3fd,#252b66)}
+.tray b{display:block;font-size:18px;margin-bottom:4px}.tray span{color:var(--mut);font-size:14px}
+.tray input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.doc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.doc h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chk{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.chk li{display:flex;gap:8px;align-items:flex-start}
+.chk li i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px}
+.chk .ok i{background:var(--ok-soft);color:var(--ok)}.chk .w i{background:var(--warn-soft);color:var(--warn)}.chk .bad i{background:var(--bad-soft);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+footer{color:var(--mut);font-size:13px}
+footer a{color:var(--blue)}
+.loading{padding:40px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="../">Ferramentas Fiscais</a>
+  <a class="l" href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>
+  <a class="l on" href="./">Consultas CBS/IBS</a>
+  <a class="l" href="../danfse/">Gerador de DANFSe</a>
+  <a class="l" href="../xml-fiscal/">XML Fiscal</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <h1>Consultas CBS/IBS</h1>
+  <p class="lede">Consulte a classificação tributária (cClassTrib e CST), NCM e NBS com as classificações que valem para cada código, monte a base de cálculo e confira o grupo IBS/CBS de XMLs de <span style="white-space:nowrap">NF-e</span> e <span style="white-space:nowrap">NFS-e</span>.</p>
+  <div class="meta" id="meta">Carregando as tabelas oficiais…</div>
+</div></header>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <nav class="tabs" aria-label="Consultas">
+    <a href="#classificacao" data-v="classificacao">Classificação (cClassTrib/CST)</a>
+    <a href="#ncm" data-v="ncm">NCM</a>
+    <a href="#nbs" data-v="nbs">NBS</a>
+    <a href="#base" data-v="base">Base de cálculo</a>
+    <a href="#validar" data-v="validar">Validar XML</a>
+  </nav>
+  <div id="app"><div class="loading">Carregando as tabelas oficiais…</div></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+  Tabelas da base oficial da calculadora da Reforma Tributária (cClassTrib, anexos da LC 214/2025, NCM, NBS e TIPI), as mesmas da <a href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>. Base de cálculo conforme o art. 12 da <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm">LC 214/2025</a>. Consulta de apoio: confira sempre a legislação.
+</div></footer>
+
+<script src="../assets/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=(v,d=4)=>(v??0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:d})+'%';
+const br=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const hoje=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+const DADOS='../../calculadora-cbs-ibs/dados/';
+let D=null,data=hoje(),view='';
+const st={cls:{q:'',cst:'',sel:null},ncm:{q:'',sel:null},nbs:{q:'',sel:null}};
+
+// mesmas regras da calculadora (calc.js): vínculo de código a anexo da LC 214/2025
+const dentro=(d,i,f)=>(!i||i<=d)&&(!f||f>=d);
+function aplicavel(anexo,codigo,dt){
+  const vig=(anexo||[]).filter(([,i,f])=>dentro(dt,i,f));
+  if(!vig.length)return {temAnexo:false,valido:true};
+  const cobrem=vig.filter(([p])=>codigo.startsWith(p));
+  if(!cobrem.length)return {temAnexo:true,valido:false};
+  const ev=e=>e.filter(([,i,f])=>dentro(dt,i,f));
+  const temExc=cobrem.some(([,,,e])=>ev(e).some(([c])=>codigo.startsWith(c)));
+  const semExc=cobrem.some(([,,,e])=>ev(e).length===0);
+  return {temAnexo:true,valido:!(temExc&&!semExc)};
+}
+const ref=(sig,dt)=>{const r=D.meta.aliquotasReferencia.find(a=>a.tributo===sig&&dentro(dt,a.inicio,a.fim));return r?r.valor:null};
+const efetivas=(c,dt)=>['CBS','IBSUF','IBSMun'].map((s,i)=>{const a=ref(s,dt);return a==null?null:(c.aliquotaZero?0:Math.round(a*(1-(c.reducao[i]||0)/100)*10000)/10000)});
+function descrever(tab,tipo,cod){if(!(cod in tab))return null;const cortes=tipo==='ncm'?[2,4,5,6,7,8]:[3,4,5,6,7,8,9];
+  return [...new Set(cortes.filter(n=>n<=cod.length).map(n=>tab[cod.slice(0,n)]).filter(Boolean).map(s=>s.replace(/^[-–\s]+/,'')))].join(' › ')}
+function classesPara(tipo,cod){
+  const T=tipo.toUpperCase();
+  return D.classes.map(c=>{const comp=c.nomenclatura==='NBS ou NCM'||c.nomenclatura==='Não possui'||c.nomenclatura===T;if(!comp)return null;
+    const ap=aplicavel(tipo==='ncm'?c.anexoNcm:c.anexoNbs,cod,data);if(!ap.valido)return null;return {c,esp:ap.temAnexo}}).filter(Boolean)
+    .sort((a,b)=>(b.esp-a.esp)||(a.c.codigo==='000001'?-1:b.c.codigo==='000001'?1:a.c.codigo.localeCompare(b.c.codigo)));
+}
+const fmtNcm=c=>c.length===8?`${c.slice(0,4)}.${c.slice(4,6)}.${c.slice(6)}`:c;
+const fmtNbs=c=>c.length===9?`${c[0]}.${c.slice(1,5)}.${c.slice(5,7)}.${c.slice(7)}`:c;
+
+async function load(){
+  try{
+    const get=n=>fetch(DADOS+n+'.json').then(r=>{if(!r.ok)throw new Error(n+': HTTP '+r.status);return r.json()});
+    const [meta,classes,ncm,nbs,tipi]=await Promise.all(['meta','classes','ncm','nbs','tipi'].map(get));
+    D={meta,classes,ncm,nbs,tipi:tipi.aliquotas||{}};
+    D.ncmFull=Object.keys(ncm).filter(k=>k.length===8);D.nbsFull=Object.keys(nbs).filter(k=>k.length===9);
+    $('meta').innerHTML=`Base oficial ${esc(meta.versaoBase)} de ${esc(br(meta.dataVersaoBase))} · tabelas conferidas em ${esc(br(meta.ultimaVerificacao||meta.dataAtualizacao))} · data de referência <input type="date" id="dt" value="${data}" style="width:auto;min-height:32px;padding:0 8px;font-size:14px">`;
+    $('dt').addEventListener('change',e=>{data=e.target.value||hoje();route()});
+    route();
+  }catch(e){$('app').innerHTML=`<div class="loading">Não consegui carregar as tabelas oficiais (${esc(e.message)}). Recarregue a página.</div>`;$('meta').textContent=''}
+}
+
+function route(){
+  const v=(location.hash||'#classificacao').slice(1);view=['classificacao','ncm','nbs','base','validar'].includes(v)?v:'classificacao';
+  for(const a of document.querySelectorAll('.tabs a'))a.classList.toggle('on',a.dataset.v===view);
+  if(!D)return;
+  ({classificacao:vCls,ncm:()=>vCod('ncm'),nbs:()=>vCod('nbs'),base:vBase,validar:vVal})[view]();
+}
+window.addEventListener('hashchange',route);
+
+// ---------- Classificação ----------
+function rateBlock(c){
+  if(!c.destacaCbsIbs)return '<p class="note">Esta classificação não destaca CBS e IBS no documento.</p>';
+  const e=efetivas(c,data);if(e.some(x=>x==null))return '<p class="note">Não há alíquota de referência oficial para a data escolhida.</p>';
+  const nomes=[['CBS','CBS'],['IBSUF','IBS estadual'],['IBSMun','IBS municipal']];
+  return `<div class="rate">${nomes.map(([s,n],i)=>`<div><span>${n}</span><b>${pct(e[i])}</b><small>referência ${pct(ref(s,data))}${c.reducao[i]?` − ${c.reducao[i]}%`:''}</small></div>`).join('')}</div>
+  <p class="note">Alíquotas de referência vigentes em ${esc(br(data))}${c.aliquotaZero?', zeradas por esta classificação':''}${c.diferimento?'. Com diferimento: o valor é calculado mas fica diferido':''}.</p>`;
+}
+function vCls(){
+  const s=st.cls,csts=[...new Set(D.classes.map(c=>c.cst))].sort();
+  $('app').innerHTML=`<div class="split"><section>
+    <div class="row"><div class="field"><label for="q">Buscar</label><input type="search" id="q" placeholder="Código, descrição ou tratamento" value="${esc(s.q)}"></div>
+    <div class="field" style="flex:0 1 150px"><label for="cst">CST</label><select id="cst"><option value="">Todos</option>${csts.map(c=>`<option ${c===s.cst?'selected':''}>${c}</option>`).join('')}</select></div></div>
+    <p class="count" id="cnt"></p><div class="list" id="lst"></div></section><section class="card" id="det"></section></div>`;
+  const draw=()=>{
+    const q=norm(s.q);
+    const r=D.classes.filter(c=>(!s.cst||c.cst===s.cst)&&(!q||norm(c.codigo+' '+c.descricao+' '+c.tratamento+' '+c.cstDescricao).includes(q)));
+    $('cnt').textContent=`${r.length} classificaç${r.length===1?'ão':'ões'}`;
+    $('lst').innerHTML=r.map(c=>`<button data-c="${c.codigo}" class="${s.sel===c.codigo?'on':''}"><span class="c">${c.codigo}</span> · CST ${c.cst}<small>${esc(c.descricao)}</small></button>`).join('')||'<div class="empty">Nada encontrado.</div>';
+    det();
+  };
+  const det=()=>{
+    const c=D.classes.find(x=>x.codigo===s.sel);
+    if(!c){$('det').innerHTML='<div class="empty">Escolha uma classificação para ver a ficha.</div>';return}
+    const anx=[['NCM',c.anexoNcm,fmtNcm],['NBS',c.anexoNbs,fmtNbs]].filter(([,a])=>a&&a.length);
+    $('det').innerHTML=`<div class="code">${c.codigo}</div><p class="desc">${esc(c.descricao)}</p>
+      <div class="tags"><span class="pill b">CST ${c.cst} · ${esc(c.cstDescricao)}</span><span class="pill">${esc(c.tipoAliquota)}</span>${c.diferimento?'<span class="pill w">Diferimento</span>':''}${c.aliquotaZero?'<span class="pill w">Alíquota zero</span>':''}${!c.destacaCbsIbs?'<span class="pill">Sem destaque</span>':''}</div>
+      <div class="facts"><div><span>Tratamento</span><b>${esc(c.tratamento)}</b></div><div><span>Redução CBS / IBS UF / IBS Mun.</span><b>${c.reducao.map(x=>x+'%').join(' / ')}</b></div><div><span>Nomenclatura</span><b>${esc(c.nomenclatura)}</b></div>${c.fatorBase!==1?`<div><span>Fator da base</span><b>${c.fatorBase}</b></div>`:''}</div>
+      ${rateBlock(c)}
+      ${anx.map(([t,a,f])=>{const v=a.filter(([,i,fi])=>dentro(data,i,fi));return `<h3 style="margin-top:18px">Códigos ${t} do anexo da LC 214/2025 (${v.length} vigentes)</h3><p class="note">Vale para os códigos que começam com estes prefixos${v.some(x=>x[3].length)?', menos as exceções indicadas':''}.</p><div class="tags">${v.slice(0,400).map(([p,,,e])=>`<span class="pill" title="${e.length?'Exceções: '+esc(e.map(x=>x[0]).join(', ')):''}">${f(p)}${e.length?' *':''}</span>`).join('')}${v.length>400?`<span class="pill">e mais ${v.length-400}</span>`:''}</div>`}).join('')}
+      ${!c.suportado&&c.motivo?`<p class="note">Observação: ${esc(c.motivo)}.</p>`:''}`;
+  };
+  $('q').addEventListener('input',e=>{s.q=e.target.value;draw()});
+  $('cst').addEventListener('change',e=>{s.cst=e.target.value;draw()});
+  $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){s.sel=b.dataset.c;draw();if(innerWidth<860)$('det').scrollIntoView({behavior:'smooth'})}});
+  if(!s.sel)s.sel='000001';draw();
+}
+
+// ---------- NCM / NBS ----------
+function vCod(tipo){
+  const s=st[tipo],T=tipo.toUpperCase(),tab=D[tipo],full=tipo==='ncm'?D.ncmFull:D.nbsFull,len=tipo==='ncm'?8:9,fmt=tipo==='ncm'?fmtNcm:fmtNbs;
+  $('app').innerHTML=`<div class="split"><section>
+    <div class="field"><label for="q">Buscar ${T}</label><input type="search" id="q" placeholder="${tipo==='ncm'?'Ex.: 8471.30.12 ou notebook':'Ex.: 1.1503.10.00 ou consultoria'}" value="${esc(s.q)}"></div>
+    <p class="count" id="cnt"></p><div class="list" id="lst"></div></section><section class="card" id="det"></section></div>`;
+  const draw=()=>{
+    const q=norm(s.q).trim(),dig=q.replace(/[.\s-]/g,'');
+    let r=[];
+    if(!q)r=[];
+    else if(/^\d+$/.test(dig))r=full.filter(k=>k.startsWith(dig));
+    else{const ws=q.split(/\s+/);r=full.filter(k=>{const d=norm(descrever(tab,tipo,k));return ws.every(w=>d.includes(w))})}
+    $('cnt').textContent=q?`${r.length} código${r.length!==1?'s':''}${r.length>300?' (mostrando 300)':''}`:`Digite parte do código ou da descrição. A tabela tem ${full.length.toLocaleString('pt-BR')} códigos.`;
+    $('lst').innerHTML=r.slice(0,300).map(k=>`<button data-c="${k}" class="${s.sel===k?'on':''}"><span class="c">${fmt(k)}</span><small>${esc(tab[k].replace(/^[-–\s]+/,''))}</small></button>`).join('')||(q?'<div class="empty">Nada encontrado.</div>':'');
+    det();
+  };
+  const det=()=>{
+    const k=s.sel;
+    if(!k||!(k in tab)){$('det').innerHTML=`<div class="empty">Escolha um ${T} para ver as classificações que valem para ele.</div>`;return}
+    const cl=classesPara(tipo,k),esp=cl.filter(x=>x.esp),ger=cl.filter(x=>!x.esp);
+    const ipi=tipo==='ncm'?D.tipi[k]:null;
+    const item=({c})=>{const e=c.destacaCbsIbs?efetivas(c,data):null;return `<a href="#classificacao" data-go="${c.codigo}"><b>${c.codigo}</b> · CST ${c.cst} · ${esc(c.tratamento)}<small>${esc(c.descricao)}${e&&e.every(x=>x!=null)?` · CBS ${pct(e[0])} · IBS ${pct(e[1]+e[2])}`:''}</small></a>`};
+    $('det').innerHTML=`<div class="code">${fmt(k)}</div><p class="desc">${esc(descrever(tab,tipo,k))}</p>
+      ${tipo==='ncm'?`<div class="facts"><div><span>IPI (TIPI)</span><b>${ipi==null?'—':ipi==='NT'?'Não tributado':pct(+String(ipi).replace(',','.'),2)}</b></div></div>`:''}
+      <h3 style="margin-top:8px">Com benefício da LC 214/2025 para este ${T} (${esp.length})</h3>
+      ${esp.length?`<div class="cls">${esp.map(item).join('')}</div>`:'<p class="note">Nenhum anexo da lei traz este código. Valem as classificações gerais abaixo.</p>'}
+      <h3 style="margin-top:18px">Classificações gerais que aceitam ${T} (${ger.length})</h3>
+      <p class="note">Não dependem do código: dependem da operação (quem compra, onde, regime). A 000001 é a tributação integral, a mais comum.</p>
+      <details><summary style="cursor:pointer;margin-top:8px;font-size:14px">Mostrar as ${ger.length}</summary><div class="cls">${ger.map(item).join('')}</div></details>`;
+  };
+  $('q').addEventListener('input',e=>{s.q=e.target.value;draw()});
+  $('lst').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){s.sel=b.dataset.c;draw();if(innerWidth<860)$('det').scrollIntoView({behavior:'smooth'})}});
+  $('det').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){st.cls.sel=a.dataset.go;st.cls.q='';st.cls.cst=''}});
+  draw();
+}
+
+// ---------- Base de cálculo ----------
+const BF=[['vProd','Valor dos produtos ou serviços','',1],['vFrete','Frete cobrado na operação','transporte pelo fornecedor ou por sua conta',1],['vSeg','Seguro','',1],['vOutro','Outras despesas acessórias','juros, multas, encargos, taxas',1],
+  ['vDescCond','Desconto condicional','já incluído no valor: não reduz a base',0],['vDesc','Desconto incondicional','destacado no documento',-1],
+  ['vICMS','ICMS (incluindo FCP)','fora da base de 2026 a 2032',-1],['vISS','ISS','fora da base de 2026 a 2032',-1],['vPIS','PIS','fora da base de 2026 a 2032',-1],['vCOFINS','COFINS','fora da base de 2026 a 2032',-1],
+  ['vIPI','IPI','nunca integra a base',0]];
+const bst={v:{vProd:1000},cls:'000001'};
+function vBase(){
+  $('app').innerHTML=`<div class="split"><section id="bform">
+    <h2 style="margin-bottom:6px">Monte a base de IBS e CBS</h2><p class="note" style="margin-top:0">Art. 12 da LC 214/2025: a base é o valor da operação, com frete, seguro e encargos. Ficam fora o IBS e a CBS, o IPI, os descontos incondicionais e, de 2026 a 2032, ICMS, ISS, PIS e COFINS.</p>
+    ${BF.map(([k,l,h,sg])=>`<div class="bline"><label for="b_${k}"><span class="sign ${sg<0?'m':''}">${sg>0?'+':sg<0?'−':'·'}</span>${l}${h?`<small>${h}</small>`:''}</label><input type="number" step="0.01" min="0" id="b_${k}" inputmode="decimal" value="${bst.v[k]??''}" placeholder="0,00"></div>`).join('')}
+    <div class="field" style="margin-top:14px"><label for="bcls">Classificação tributária</label><select id="bcls">${D.classes.filter(c=>c.destacaCbsIbs).map(c=>`<option value="${c.codigo}" ${c.codigo===bst.cls?'selected':''}>${c.codigo} · ${esc(c.tratamento)}</option>`).join('')}</select></div>
+  </section><section class="card" id="bout"></section></div>`;
+  const calc=()=>{
+    for(const [k] of BF)bst.v[k]=parseFloat($('b_'+k).value)||0;bst.cls=$('bcls').value;
+    const v=bst.v,base=r2(BF.reduce((s,[k,,,sg])=>s+(sg>0?v[k]:sg<0?-v[k]:0),0));
+    const c=D.classes.find(x=>x.codigo===bst.cls),bc=r2(base*(c.fatorBase??1)),e=efetivas(c,data);
+    const ok=e.every(x=>x!=null),val=ok?e.map(a=>r2(bc*a/100)):[0,0,0];
+    $('bout').innerHTML=`<div style="font-size:14px;color:var(--mut)">Base de cálculo de IBS e CBS</div><div class="result">${brl(bc)}</div>
+      ${base<0?'<p class="note" style="color:var(--bad)">As deduções passaram do valor da operação: confira os números.</p>':''}
+      <div class="scroll" style="margin-top:14px"><table><tbody>${BF.filter(([k])=>v[k]).map(([k,l,,sg])=>`<tr><td>${sg>0?'+':sg<0?'−':'não entra:'} ${l}</td><td class="n">${brl(v[k])}</td></tr>`).join('')}
+      ${c.fatorBase!==1?`<tr><td>× fator da base da classificação</td><td class="n">${c.fatorBase}</td></tr>`:''}<tr><td><b>Base</b></td><td class="n"><b>${brl(bc)}</b></td></tr></tbody></table></div>
+      <h3 style="margin-top:18px">Tributos com a classificação ${c.codigo}</h3>
+      ${ok?`<div class="scroll"><table><thead><tr><th>Tributo</th><th class="n">Alíquota efetiva</th><th class="n">Valor</th></tr></thead><tbody>
+        ${['CBS','IBS estadual','IBS municipal'].map((n,i)=>`<tr><td>${n}</td><td class="n">${pct(e[i])}</td><td class="n">${brl(val[i])}</td></tr>`).join('')}
+        <tr><td><b>Total</b></td><td></td><td class="n"><b>${brl(r2(val[0]+val[1]+val[2]))}</b></td></tr></tbody></table></div>
+        ${c.diferimento?'<p class="note">Esta classificação tem diferimento: o valor é calculado, mas não é devido na operação.</p>':''}`:'<p class="note">Não há alíquota de referência oficial para a data escolhida.</p>'}
+      <p class="note">Alíquotas de referência de ${esc(br(data))}. Para o cálculo completo por NCM/NBS, use a <a href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>.</p>`;
+  };
+  $('bform').addEventListener('input',calc);$('bcls').addEventListener('change',calc);calc();
+}
+
+// ---------- Validar XML ----------
+const kid=(el,n)=>el?[...el.children].find(e=>e.localName===n)||null:null;
+const kids=(el,n)=>el?[...el.children].filter(e=>e.localName===n):[];
+const desc=(el,n)=>el?[...el.getElementsByTagName('*')].find(e=>e.localName===n)||null:null;
+const tx=(el,n)=>desc(el,n)?.textContent?.trim()||'';
+const nu=(el,n)=>{const v=tx(el,n);return v===''?null:parseFloat(v)};
+const near=(a,b,t=0.011)=>Math.abs((a||0)-(b||0))<=t;
+let docs=[];
+function checkClass(out,cst,cc,tipo,cod,dt){
+  const c=D.classes.find(x=>x.codigo===cc);
+  if(!cc){out.push(['bad','Sem cClassTrib.']);return null}
+  if(!c){out.push(['bad',`cClassTrib ${cc} não existe na tabela oficial.`]);return null}
+  out.push(['ok',`cClassTrib ${cc}: ${c.tratamento}.`]);
+  if(cst&&cst!==c.cst)out.push(['bad',`CST ${cst} não corresponde à classificação ${cc}, que exige CST ${c.cst}.`]);
+  if(cod){
+    const T=tipo.toUpperCase(),comp=c.nomenclatura==='NBS ou NCM'||c.nomenclatura==='Não possui'||c.nomenclatura===T;
+    if(!comp)out.push(['bad',`A classificação ${cc} é para ${c.nomenclatura}, não para ${T}.`]);
+    else{const ap=aplicavel(tipo==='ncm'?c.anexoNcm:c.anexoNbs,cod,dt);
+      if(!ap.valido)out.push(['bad',`${T} ${cod} não está no anexo da LC 214/2025 exigido pela classificação ${cc}.`]);
+      else if(ap.temAnexo)out.push(['ok',`${T} ${cod} está no anexo da classificação ${cc}.`]);
+      if(!(cod in D[tipo]))out.push(['w',`${T} ${cod} não foi encontrado na tabela oficial.`]);}
+  }
+  return c;
+}
+function checkRates(out,c,g,dt,label){
+  if(!c||!g)return;
+  if(!c.destacaCbsIbs){out.push(['ok','Classificação sem destaque de CBS e IBS.']);return}
+  const e=efetivas(c,dt);if(e.some(x=>x==null)){out.push(['w',`Sem alíquota de referência oficial em ${br(dt)} para conferir.`]);return}
+  const vBC=nu(g,'vBC');
+  const pairs=[['CBS',kid(g,'gCBS'),'pCBS','vCBS',0],['IBS UF',kid(g,'gIBSUF'),'pIBSUF','vIBSUF',1],['IBS Mun.',kid(g,'gIBSMun'),'pIBSMun','vIBSMun',2]];
+  for(const [n,el,pk,vk,i] of pairs){
+    if(!el)continue;const p=nu(el,pk),v=nu(el,vk);
+    if(p!=null&&Math.abs(p-e[i])>0.00005)out.push(['w',`${label}${n}: alíquota ${pct(p)} difere da efetiva esperada ${pct(e[i])} (referência de ${br(dt)}). Pode haver redução ou regra específica.`]);
+    if(p!=null&&v!=null&&vBC!=null&&!c.diferimento&&!kid(el,'gDif')&&!near(r2(vBC*p/100),v))out.push(['bad',`${label}${n}: valor ${brl(v)} não confere com ${brl(vBC)} × ${pct(p)} = ${brl(r2(vBC*p/100))}.`]);
+  }
+}
+function valNFe(d,name){
+  const inf=desc(d,'infNFe'),out=[],ide=kid(inf,'ide'),dt=(tx(ide,'dhEmi')||'').slice(0,10)||data;
+  const head={tipo:`NF-e modelo ${tx(ide,'mod')}`,num:tx(ide,'nNF'),dt,emit:tx(kid(inf,'emit'),'xNome'),name};
+  const dets=kids(inf,'det');let sC=0,sI=0,sB=0,semGrupo=0;
+  for(const det of dets){
+    const p=kid(det,'prod'),imp=kid(det,'imposto'),g0=kid(imp,'IBSCBS'),lab=`Item ${det.getAttribute('nItem')} (${tx(p,'xProd').slice(0,40)}): `;
+    if(!g0){semGrupo++;continue}
+    const sub=[];const c=checkClass(sub,tx(g0,'CST'),tx(g0,'cClassTrib'),'ncm',tx(p,'NCM'),dt);
+    const g=kid(g0,'gIBSCBS');
+    if(g){checkRates(sub,c,g,dt,'');
+      const vBC=nu(g,'vBC');sB+=vBC||0;sC+=nu(kid(g,'gCBS'),'vCBS')||0;sI+=nu(g,'vIBS')||0;
+      const vIBS=nu(g,'vIBS'),u=nu(kid(g,'gIBSUF'),'vIBSUF')||0,m=nu(kid(g,'gIBSMun'),'vIBSMun')||0;
+      if(vIBS!=null&&!near(vIBS,u+m))sub.push(['bad',`vIBS ${brl(vIBS)} diferente de IBS UF + IBS Mun. (${brl(u+m)}).`]);
+      const icms=kid(imp,'ICMS'),esp=r2((nu(p,'vProd')||0)+(nu(p,'vFrete')||0)+(nu(p,'vSeg')||0)+(nu(p,'vOutro')||0)-(nu(p,'vDesc')||0)-(nu(icms,'vICMS')||0)-(nu(icms,'vFCP')||0)-(nu(kid(imp,'PIS'),'vPIS')||0)-(nu(kid(imp,'COFINS'),'vCOFINS')||0));
+      if(vBC!=null&&c&&c.fatorBase===1&&!near(vBC,esp,0.05))sub.push(['w',`Base ${brl(vBC)} difere da base esperada pelo art. 12 (${brl(esp)} = produto + frete + seguro + outras − desconto − ICMS − FCP − PIS − COFINS). Confira se há ajuste específico.`]);
+    }else if(c&&c.destacaCbsIbs)sub.push(['w','Grupo gIBSCBS (valores) não informado.']);
+    for(const [k,m] of sub)out.push([k,lab+m]);
+  }
+  if(semGrupo)out.push(['w',`${semGrupo} de ${dets.length} item(ns) sem o grupo IBSCBS.`]);
+  const tot=desc(inf,'IBSCBSTot');
+  if(tot){const tC=nu(kid(tot,'gCBS'),'vCBS'),tI=nu(kid(tot,'gIBS'),'vIBS'),tB=nu(tot,'vBCIBSCBS');
+    if(tC!=null&&!near(tC,r2(sC),0.02))out.push(['bad',`Total de CBS ${brl(tC)} diferente da soma dos itens ${brl(sC)}.`]);
+    if(tI!=null&&!near(tI,r2(sI),0.02))out.push(['bad',`Total de IBS ${brl(tI)} diferente da soma dos itens ${brl(sI)}.`]);
+    if(tB!=null&&!near(tB,r2(sB),0.02))out.push(['bad',`Base total ${brl(tB)} diferente da soma das bases dos itens ${brl(sB)}.`]);
+    if(!out.some(([k])=>k==='bad'))out.push(['ok','Totais de IBS e CBS conferem com a soma dos itens.']);
+  }else if(dets.length>semGrupo)out.push(['bad','Grupo de totais IBSCBSTot não informado.']);
+  return {...head,out};
+}
+function valNFSe(d,name){
+  const out=[],inf=desc(d,'infNFSe'),dps=desc(d,'infDPS');
+  const dt=(tx(dps,'dCompet')||tx(dps,'dhEmi')||'').slice(0,10)||data;
+  const head={tipo:'NFS-e nacional',num:tx(inf,'nNFSe')||tx(dps,'nDPS'),dt,emit:tx(desc(d,'emit'),'xNome')||tx(desc(d,'prest'),'xNome'),name};
+  const g=desc(dps,'IBSCBS');
+  if(!g){out.push(['w','A DPS não tem o grupo IBSCBS.']);return {...head,out}}
+  const nbs=tx(desc(dps,'cServ'),'cNBS');
+  if(!nbs)out.push(['w','Código NBS (cNBS) não informado no serviço.']);
+  const c=checkClass(out,tx(g,'CST'),tx(g,'cClassTrib'),'nbs',nbs,dt);
+  const gv=desc(inf,'IBSCBS');
+  if(gv&&c&&c.destacaCbsIbs){const e=efetivas(c,dt);
+    const pc=nu(gv,'pCBS')??nu(gv,'pAliqEfetCBS'),pu=nu(gv,'pIBSUF')??nu(gv,'pAliqEfetUF');
+    if(pc!=null&&e[0]!=null&&Math.abs(pc-e[0])>0.00005)out.push(['w',`CBS: alíquota ${pct(pc)} difere da efetiva esperada ${pct(e[0])}.`]);
+    if(pu!=null&&e[1]!=null&&Math.abs(pu-e[1])>0.00005)out.push(['w',`IBS UF: alíquota ${pct(pu)} difere da efetiva esperada ${pct(e[1])}.`]);}
+  return {...head,out};
+}
+function validate(name,xml){
+  const d=new DOMParser().parseFromString(xml,'application/xml');
+  if(d.getElementsByTagName('parsererror').length)return {name,tipo:'Arquivo',out:[['bad','Não é um XML válido.']]};
+  if(desc(d,'infNFe'))return valNFe(d,name);
+  if(desc(d,'infNFSe')||desc(d,'infDPS'))return valNFSe(d,name);
+  if(desc(d,'ChaveNFe')&&desc(d,'CodigoVerificacao'))return {name,tipo:'NFS-e de São Paulo',out:[['w','Layout municipal de São Paulo: não tem o grupo IBS/CBS do padrão nacional.']]};
+  return {name,tipo:'Arquivo',out:[['bad','Não é NF-e, NFC-e nem NFS-e nacional.']]};
+}
+function vVal(){
+  $('app').innerHTML=`<div class="split"><section>
+    <label class="tray" id="tray"><b>Solte os XMLs aqui</b><span>NF-e, NFC-e ou NFS-e nacional, vários de uma vez ou num .zip.</span><input type="file" id="pick" multiple accept=".xml,.zip"></label>
+    <div class="card" style="margin-top:16px;font-size:14px"><b>O que é conferido</b><ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+      <li>Se o cClassTrib existe e se o CST corresponde a ele.</li><li>Se o NCM ou NBS pode usar a classificação (anexos da LC 214/2025).</li>
+      <li>Se as alíquotas batem com as de referência da data de emissão, já com as reduções.</li><li>Se valor = base × alíquota, IBS = UF + município, e a soma dos itens bate com os totais.</li>
+      <li>Se a base segue o art. 12 (sinalizado como alerta, pode haver ajuste específico).</li></ul></div>
+  </section><section id="res"></section></div>`;
+  const tray=$('tray');
+  ['dragenter','dragover'].forEach(ev=>tray.addEventListener(ev,e=>{e.preventDefault();tray.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>tray.addEventListener(ev,e=>{e.preventDefault();tray.classList.remove('over')}));
+  tray.addEventListener('drop',e=>add([...e.dataTransfer.files]));
+  $('pick').addEventListener('change',e=>{add([...e.target.files]);e.target.value=''});
+  drawRes();
+}
+async function add(files){
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){try{const z=await JSZip.loadAsync(f);for(const e of Object.values(z.files).filter(e=>!e.dir&&/\.xml$/i.test(e.name)&&!/__MACOSX/.test(e.name)))docs.push(validate(e.name.split('/').pop(),await e.async('string')))}catch(e){docs.push({name:f.name,tipo:'Arquivo',out:[['bad','Não consegui abrir o .zip.']]})}}
+    else docs.push(validate(f.name,await f.text()));
+  }
+  drawRes();
+}
+function drawRes(){
+  const el=$('res');if(!el)return;
+  if(!docs.length){el.innerHTML='<div class="card"><div class="empty">O resultado de cada XML aparece aqui.</div></div>';return}
+  const nb=docs.filter(d=>d.out.some(([k])=>k==='bad')).length,nw=docs.filter(d=>!d.out.some(([k])=>k==='bad')&&d.out.some(([k])=>k==='w')).length;
+  el.innerHTML=`<div class="card"><div style="font-size:14px;color:var(--mut)">${docs.length} documento${docs.length>1?'s':''} conferido${docs.length>1?'s':''}</div>
+    <div class="tags" style="margin-top:6px"><span class="pill ok">${docs.length-nb-nw} sem problema</span><span class="pill w">${nw} com alerta</span><span class="pill bad">${nb} com erro</span></div>
+    <button class="btn" id="clr" style="margin-top:12px">Limpar</button></div>
+    ${docs.map(d=>{const k=d.out.some(([k])=>k==='bad')?'bad':d.out.some(([k])=>k==='w')?'w':'ok';
+      return `<div class="doc"><h3><span class="pill ${k}">${k==='bad'?'Erro':k==='w'?'Alerta':'OK'}</span>${esc(d.tipo)}${d.num?' nº '+esc(d.num):''}</h3>
+      <div class="note" style="margin-top:4px">${esc(d.emit||'')}${d.dt?' · '+esc(br(d.dt)):''} · ${esc(d.name)}</div>
+      <ul class="chk">${d.out.map(([k,m])=>`<li class="${k}"><i>${k==='ok'?'✓':k==='w'?'!':'×'}</i><span>${esc(m)}</span></li>`).join('')}</ul></div>`}).join('')}`;
+  $('clr').addEventListener('click',()=>{docs=[];drawRes()});
+}
+
+route();load();
+}
+</script>
+</body>
+</html>
