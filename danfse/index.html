@@ -96,6 +96,8 @@ footer a{color:var(--blue)}
 .topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
 .topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
 .hdr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:16px 32px;align-items:start}
+.hdr:has(> .topmsg[hidden]){grid-template-columns:minmax(0,1fr)}
+.hdr .how3{container-type:inline-size}
 @media(max-width:900px){.hdr{grid-template-columns:minmax(0,1fr)}}
 .topmsg{margin-top:6px;background:light-dark(#fde6e3,#3a1714);color:light-dark(#8f1d14,#ffb4aa);border:1px solid light-dark(#f5b5ac,#6b2a22);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
 .topmsg b.t{display:flex;gap:8px;align-items:center;font-size:15px;margin-bottom:6px}
