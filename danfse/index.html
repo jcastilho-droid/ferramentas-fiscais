@@ -95,9 +95,9 @@ footer a{color:var(--blue)}
 .topnav .brand{font:700 17px 'Public Sans',system-ui,sans-serif;color:var(--fg,var(--ink));text-decoration:none;margin-right:auto}
 .topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
 .topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
-.hdr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:16px 32px;align-items:end}
+.hdr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:16px 32px;align-items:start}
 @media(max-width:900px){.hdr{grid-template-columns:minmax(0,1fr)}}
-.topmsg{background:light-dark(#fde6e3,#3a1714);color:light-dark(#8f1d14,#ffb4aa);border:1px solid light-dark(#f5b5ac,#6b2a22);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
+.topmsg{margin-top:6px;background:light-dark(#fde6e3,#3a1714);color:light-dark(#8f1d14,#ffb4aa);border:1px solid light-dark(#f5b5ac,#6b2a22);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
 .topmsg b.t{display:flex;gap:8px;align-items:center;font-size:15px;margin-bottom:6px}
 .topmsg ul{margin:0;padding-left:18px;display:grid;gap:6px;max-height:190px;overflow:auto}
 .topmsg li span{opacity:.9}
@@ -235,9 +235,9 @@ function parseInfo(d){
     const r=d.documentElement,has=t=>r.getElementsByTagName(t).length>0;
     if(has('ChaveNFe')&&has('CodigoVerificacao')){
       const ch=g(r,'ChaveNotaNacional');
-      return {bad:'Este é o XML do layout próprio da Prefeitura de São Paulo, não o do padrão nacional, e o DANFSe só pode ser gerado a partir do XML nacional. '+(ch?`A nota tem a chave nacional ${ch}: baixe o XML dela no Portal Nacional da NFS-e (nfse.gov.br) e solte aqui. `:'')+'Para o PDF no modelo da prefeitura, use o site da NFS-e de São Paulo.',muni:true};
+      return {bad:'Este é o XML do layout próprio da Prefeitura de São Paulo, não o do padrão nacional, e o DANFSe só pode ser gerado a partir do XML nacional. '+(ch?`A nota tem a chave nacional ${ch}: baixe o XML dela no Portal Nacional da NFS-e (nfse.gov.br) e solte aqui. `:'')+'Para o PDF no modelo da prefeitura, use o site da NFS-e de São Paulo.',muni:true,short:'Layout da Prefeitura de São Paulo. O DANFSe precisa do XML do padrão nacional'+(ch?`: baixe-o no Portal Nacional pela chave ${ch}.`:'.')};
     }
-    if(r.localName==='CompNfse'||has('InfNfse')||has('tcCompNfse'))return {bad:'Este é um XML no layout ABRASF, usado por emissores municipais, não o do padrão nacional. O DANFSe só pode ser gerado a partir do XML nacional: baixe-o no Portal Nacional da NFS-e (nfse.gov.br), se a nota estiver lá.',muni:true};
+    if(r.localName==='CompNfse'||has('InfNfse')||has('tcCompNfse'))return {bad:'Este é um XML no layout ABRASF, usado por emissores municipais, não o do padrão nacional. O DANFSe só pode ser gerado a partir do XML nacional: baixe-o no Portal Nacional da NFS-e (nfse.gov.br), se a nota estiver lá.',muni:true,short:'Layout municipal ABRASF. O DANFSe precisa do XML do padrão nacional.'};
     return {bad:'Não é o XML de uma NFS-e do padrão nacional.'};
   }
   const emit=inf.getElementsByTagName('emit')[0],toma=inf.getElementsByTagName('toma')[0];
@@ -293,7 +293,7 @@ async function addFiles(files){
     if(c.kind==='event'){if(!events.some(e=>e.chave===c.chave&&e.code===c.code))events.push({...c,name});return}
     if(c.kind==='note'&&c.info.chave&&items.some(i=>i.info?.chave===c.info.chave)){toast(`${name}: essa nota já está na lista.`);return}
     const info=c.kind==='bad'?{bad:c.bad}:c.info;
-    items.push({id:++seq,name,xml,info,stc:0,ev:null,state:info.bad?'err':'wait',err:info.bad||'',pdf:null})};
+    items.push({id:++seq,name,xml,info,stc:0,ev:null,state:info.bad?'err':'wait',err:info.bad||'',short:info.short||'',pdf:null})};
   for(const f of files){
     if(/\.zip$/i.test(f.name)){
       try{const z=await JSZip.loadAsync(f);const xs=Object.values(z.files).filter(e=>!e.dir&&/\.xml$/i.test(e.name)&&!/__MACOSX/.test(e.name));
@@ -309,7 +309,7 @@ async function addFiles(files){
 function render(){
   const bad=items.filter(i=>i.state==='err');
   $('topmsg').hidden=!bad.length;
-  if(bad.length)$('topmsg').innerHTML=`<b class="t"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>${bad.length} arquivo${bad.length>1?'s':''} não ${bad.length>1?'geraram':'gerou'} DANFSe</b><ul>${bad.map(i=>`<li><b>${esc(i.name)}</b>: <span>${esc(i.err)}</span></li>`).join('')}</ul><button type="button" id="rmbad">Tirar ${bad.length>1?'esses arquivos':'esse arquivo'} da lista</button>`;
+  if(bad.length)$('topmsg').innerHTML=`<b class="t"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>${bad.length} arquivo${bad.length>1?'s':''} não ${bad.length>1?'geraram':'gerou'} DANFSe</b><ul>${bad.map(i=>`<li><b>${esc(i.name)}</b>: <span>${esc(i.short||i.err)}</span></li>`).join('')}</ul><button type="button" id="rmbad">Tirar ${bad.length>1?'esses arquivos':'esse arquivo'} da lista</button>`;
   const ok=items.filter(i=>i.state==='ok'),err=items.filter(i=>i.state==='err');
   const tot=ok.filter(i=>!i.stc).reduce((s,i)=>s+(isNaN(i.info.vServ)?0:i.info.vServ),0),nCan=ok.filter(i=>i.stc).length;
   $('sum').textContent=items.length?`${items.length} nota${items.length>1?'s':''} · ${ok.length} PDF${ok.length!==1?'s':''} pronto${ok.length!==1?'s':''}${err.length?` · ${err.length} com erro`:''}${nCan?` · ${nCan} cancelada${nCan>1?'s':''} ou substituída${nCan>1?'s':''}`:''} · ${brl(tot)} em notas válidas`:'Nenhuma nota ainda.';
