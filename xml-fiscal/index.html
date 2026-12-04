@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XML Fiscal: NF-e para Excel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: ferramenta de trabalho do fiscal — direta, calma, precisa.
    IDEA: o livro de entradas e saídas: os XMLs caem na bandeja e viram linhas de uma planilha conferida.
    PICTURE: o painel de totais do lote, grande, como o rodapé somado de um livro fiscal.
-   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Public Sans em tudo, títulos em 700.
    LAYOUT: bandeja à esquerda, totais à direita; abaixo, a prévia das notas e itens em abas. */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
@@ -19,15 +19,15 @@
   --desk:light-dark(#eef0f5,#11131f)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Public Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:'Public Sans',system-ui,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.08;letter-spacing:-.01em}
 h2{font-size:22px;line-height:1.2}
 .band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
 .topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
-.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav .brand{font:700 17px 'Public Sans',system-ui,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
 .topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
 .topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
 header.band{padding-bottom:12px}
@@ -48,7 +48,7 @@ header.band{padding-bottom:12px}
 .desk{background:var(--desk);border-radius:16px;padding:clamp(16px,2.5vw,28px)}
 .big{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
 .big .k{font-size:14px;color:var(--mut)}
-.big .v{font:600 clamp(30px,4vw,44px)/1.05 Spectral,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .v{font:700 clamp(30px,4vw,44px)/1.05 'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .big .c{font-size:14px;color:var(--mut);text-align:right}
 .tax{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tax div{background:var(--bg);border-radius:10px;padding:10px 12px}

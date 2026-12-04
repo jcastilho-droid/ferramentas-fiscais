@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consultas CBS/IBS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: obra de consulta do fiscal — precisa, sem enfeite, com a fonte sempre à vista.
    IDEA: um código tributário de bolso com índice remissivo: busca no topo, verbetes abaixo.
    PICTURE: a própria ficha do verbete aberta grande, com a alíquota efetiva em destaque.
-   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Public Sans em tudo, títulos em 700.
    LAYOUT: abas de consulta; em cada uma, busca e lista à esquerda, ficha do item à direita. */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
@@ -20,16 +20,16 @@
   --desk:light-dark(#eef0f5,#11131f)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Public Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Public Sans',system-ui,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.08;letter-spacing:-.01em}
 h2{font-size:24px;line-height:1.2}
 h3{font-size:18px;line-height:1.25}
 .band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
 .topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
-.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav .brand{font:700 17px 'Public Sans',system-ui,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
 .topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
 .topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
 header.band{padding-bottom:8px}
@@ -53,7 +53,7 @@ input[type=search],input[type=text],input[type=number],input[type=date],select{f
 .list small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .count{font-size:13px;color:var(--mut);margin:0 0 8px}
 .card{background:var(--desk);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
-.card .code{font:600 clamp(30px,4vw,42px)/1 Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
+.card .code{font:700 clamp(30px,4vw,42px)/1 'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .card .desc{margin:8px 0 14px}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:14px 0}
 .facts div{background:var(--bg);border-radius:10px;padding:10px 12px}
@@ -62,7 +62,7 @@ input[type=search],input[type=text],input[type=number],input[type=date],select{f
 .rate{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rate div{background:var(--bg);border-radius:10px;padding:12px;box-shadow:inset 0 0 0 1px var(--blue)}
 .rate span{display:block;font-size:13px;color:var(--blue)}
-.rate b{font:600 24px Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
+.rate b{font:700 24px 'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .rate small{display:block;font-size:12px;color:var(--mut)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap;background:var(--bg);color:var(--mut)}
@@ -84,7 +84,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bline input{text-align:right}
 .sign{display:inline-block;width:18px;font-weight:600;color:var(--blue)}
 .sign.m{color:var(--bad)}
-.result{font:600 clamp(30px,4vw,40px)/1.1 Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
+.result{font:700 clamp(30px,4vw,40px)/1.1 'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .tray{display:block;border:2px dashed var(--blue);background:var(--blue-soft);border-radius:14px;padding:28px 20px;text-align:center;cursor:pointer;position:relative}
 .tray.over{background:light-dark(#dfe3fd,#252b66)}
 .tray b{display:block;font-size:18px;margin-bottom:4px}.tray span{color:var(--mut);font-size:14px}

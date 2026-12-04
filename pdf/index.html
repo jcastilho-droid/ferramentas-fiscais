@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tudo em PDF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: a mesa de expediente — prática, sem cerimônia, cada operação num lugar.
    IDEA: a bandeja de papéis do escritório: entra o PDF, sai o PDF arrumado.
    PICTURE: as páginas do PDF como miniaturas em fila, a coisa sendo trabalhada.
-   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Public Sans em tudo, títulos em 700.
    LAYOUT: abas por operação; em cada uma, bandeja e opções à esquerda, miniaturas e resultado à direita. */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
@@ -19,15 +19,15 @@
   --warn:light-dark(#8a5300,#f4c26b);--warn-soft:light-dark(#fff4dc,#33260e);--desk:light-dark(#eef0f5,#11131f)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Public Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Public Sans',system-ui,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.08;letter-spacing:-.01em}
 h2{font-size:22px;line-height:1.2}
 .band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
 .topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
-.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav .brand{font:700 17px 'Public Sans',system-ui,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
 .topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
 .topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
 header.band{padding-bottom:8px}
@@ -72,7 +72,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:0 12px;bord
 .status{margin-top:14px;font-size:14px;color:var(--mut)}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
 .out{margin-top:16px;background:var(--bg);border-radius:12px;padding:14px 16px}
-.out b.big{font:600 26px Spectral,Georgia,serif}
+.out b.big{font:700 26px 'Public Sans',system-ui,sans-serif}
 .warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 .empty{color:var(--mut);padding:40px 20px;text-align:center}
 .note{font-size:13px;color:var(--mut)}
