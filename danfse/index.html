@@ -106,6 +106,7 @@ footer a{color:var(--blue)}
   <a class="l on" href="./">Gerador de DANFSe</a>
   <a class="l" href="../xml-fiscal/">XML Fiscal</a>
   <a class="l" href="../cnpj/">Busca CNPJ</a>
+  <a class="l" href="../pdf/">Tudo em PDF</a>
 </div></nav>
 <header class="band"><div class="wrap">
   <h1>Gerador de DANFSe</h1>
@@ -168,7 +169,7 @@ footer a{color:var(--blue)}
 
 <script src="wasm_exec.js"></script>
 <script src="../assets/jszip.min.js"></script>
-<script src="pdf.min.js"></script>
+<script src="../assets/pdf.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -182,7 +183,7 @@ let dlState='pending',wasmReady=false,items=[],events=[],sel=-1,seq=0,downloads=
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
 const setStatus=(txt,p)=>{$('stxt').textContent=txt;$('sbar').style.width=(p??0)+'%';$('sbar').parentElement.hidden=p==null};
 
-if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'}
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='../assets/pdf.worker.min.js'}
 
 async function loadWasm(){
   try{

@@ -8,12 +8,15 @@ Site: https://jcastilho-droid.github.io/ferramentas-fiscais/
 |---|---|---|
 | Gerador de DANFSe | `danfse/` | XMLs de NFS-e nacional → DANFSe em PDF (NT 008), com situação pelos XMLs de evento |
 | XML Fiscal | `xml-fiscal/` | XMLs de NF-e/NFC-e → Excel com Resumo, Notas e Itens (ICMS, ST, IPI, PIS, COFINS, IBS, CBS, IS) |
+| Consultas CBS/IBS | `consultas/` | cClassTrib/CST, NCM, NBS, base de cálculo (art. 12 da LC 214/2025) e validação do grupo IBS/CBS em XMLs. Lê as tabelas do repositório `calculadora-cbs-ibs` |
+| Busca CNPJ | `cnpj/` | Consulta em lote via BrasilAPI (com CNPJ.ws de reserva) e exportação para Excel |
+| Tudo em PDF | `pdf/` | Juntar, dividir, girar, comprimir, converter para Excel/Word/texto e OCR em português |
 | Calculadora CBS/IBS | repositório `calculadora-cbs-ibs` | Cálculo de CBS e IBS |
 
 ## Componentes de terceiros
 
 - Motor do DANFSe: projeto oficial `calculadora-rtc-gerador-danfse` da Receita Federal (licença MIT), compilado para WebAssembly a partir de `cmd/danfse-wasm`.
-- JSZip 3.10.1 (MIT), ExcelJS 4.4.0 (MIT), pdf.js 3.11.174 (Apache 2.0).
+- JSZip 3.10.1 (MIT), ExcelJS 4.4.0 (MIT), pdf.js 3.11.174 (Apache 2.0), pdf-lib 1.17.1 (MIT), docx 8.5.0 (MIT), Tesseract.js 5.1.1 e tesseract.js-core (Apache 2.0) com o modelo `por` 4.0.0_best_int.
 
 Para recompilar o motor do DANFSe:
 
@@ -21,6 +24,8 @@ Para recompilar o motor do DANFSe:
 GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -ldflags="-s -w" -o danfse/danfse.wasm ./cmd/danfse-wasm
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" danfse/
 ```
+
+A página `consultas/` busca os dados em `../../calculadora-cbs-ibs/dados/`, então os dois repositórios precisam estar publicados no mesmo GitHub Pages (mesmo usuário).
 
 ## Publicação
 

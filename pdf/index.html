@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tudo em PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: a mesa de expediente — prática, sem cerimônia, cada operação num lugar.
+   IDEA: a bandeja de papéis do escritório: entra o PDF, sai o PDF arrumado.
+   PICTURE: as páginas do PDF como miniaturas em fila, a coisa sendo trabalhada.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Spectral nos títulos, Inter no resto.
+   LAYOUT: abas por operação; em cada uma, bandeja e opções à esquerda, miniaturas e resultado à direita. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mut:light-dark(#5f6470,#9da2b3);
+  --line:light-dark(#e3e5ea,#262a3a);--soft:light-dark(#f4f5f8,#151726);--blue:light-dark(#1d2bd8,#8f98ff);
+  --blue-soft:light-dark(#eceefe,#1c2050);--ok:light-dark(#127a3e,#5fd08e);--bad:light-dark(#b42318,#ff8a7d);
+  --warn:light-dark(#8a5300,#f4c26b);--warn-soft:light-dark(#fff4dc,#33260e);--desk:light-dark(#eef0f5,#11131f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+h2{font-size:22px;line-height:1.2}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topnav{border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.topnav .wrap{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:56px}
+.topnav .brand{font:600 17px Spectral,Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav a.l{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 0}
+.topnav a.l:hover,.topnav a.l.on{color:var(--blue)}
+header.band{padding-bottom:8px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:68ch}
+.lock{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--ok);margin-top:12px}
+.lock svg{width:16px;height:16px;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap;margin-bottom:20px}
+.tabs a{text-decoration:none;font-size:15px;font-weight:500;color:var(--mut);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a.on{color:var(--blue);border-bottom-color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tray{display:block;border:2px dashed var(--blue);background:var(--blue-soft);border-radius:14px;padding:28px 20px;text-align:center;cursor:pointer;position:relative}
+.tray.over{background:light-dark(#dfe3fd,#252b66)}
+.tray svg{width:52px;height:52px;color:var(--blue)}
+.tray b{display:block;font-size:18px;margin:6px 0 4px}.tray span{color:var(--mut);font-size:14px}
+.tray input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.opts{margin-top:18px;display:grid;gap:14px}
+.lbl{font-size:14px;font-weight:600;margin-bottom:6px}
+.radio{display:grid;gap:6px}
+.radio label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:15px}
+.radio label:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}
+.radio input{margin-top:4px;accent-color:var(--blue)}
+.radio small{display:block;color:var(--mut);font-size:13px}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d0e18)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn svg{width:16px;height:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.desk{background:var(--desk);border-radius:16px;padding:clamp(16px,2.5vw,26px);min-height:360px}
+.files{display:grid;gap:8px}
+.file{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px}
+.file canvas{width:52px;height:auto;border:1px solid var(--line);border-radius:3px;background:#fff;flex:none}
+.file .nm{flex:1;font-size:14px}.file .nm small{display:block;color:var(--mut)}
+.file .mv{display:flex;gap:4px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.thumbs figure{margin:0;text-align:center;font-size:12px;color:var(--mut)}
+.thumbs canvas{width:100%;height:auto;background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15),0 8px 20px -10px rgba(20,20,60,.35)}
+.thumbs figure.sel canvas{outline:3px solid var(--blue)}
+.status{margin-top:14px;font-size:14px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.out{margin-top:16px;background:var(--bg);border-radius:12px;padding:14px 16px}
+.out b.big{font:600 26px Spectral,Georgia,serif}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.empty{color:var(--mut);padding:40px 20px;text-align:center}
+.note{font-size:13px;color:var(--mut)}
+pre{white-space:pre-wrap;font-size:13px;max-height:260px;overflow:auto;background:var(--soft);border-radius:8px;padding:10px;margin:10px 0 0}
+footer{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="../">Ferramentas Fiscais</a>
+  <a class="l" href="https://jcastilho-droid.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>
+  <a class="l" href="../consultas/">Consultas CBS/IBS</a>
+  <a class="l" href="../danfse/">Gerador de DANFSe</a>
+  <a class="l" href="../xml-fiscal/">XML Fiscal</a>
+  <a class="l" href="../cnpj/">Busca CNPJ</a>
+  <a class="l on" href="./">Tudo em PDF</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <h1>Tudo em PDF</h1>
+  <p class="lede">Junte, divida e comprima PDFs, converta para Excel, Word ou texto, e leia PDFs digitalizados com reconhecimento de texto (OCR).</p>
+  <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os PDFs são processados no seu navegador e não são enviados para nenhum servidor.</div>
+</div></header>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <nav class="tabs" aria-label="Operações">
+    <a href="#juntar" data-v="juntar">Juntar</a>
+    <a href="#dividir" data-v="dividir">Dividir e extrair</a>
+    <a href="#comprimir" data-v="comprimir">Comprimir</a>
+    <a href="#converter" data-v="converter">Converter</a>
+    <a href="#ocr" data-v="ocr">Ler digitalizado (OCR)</a>
+  </nav>
+  <div id="app"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Usa pdf.js (Mozilla), pdf-lib, docx, ExcelJS e Tesseract (OCR em português), todos de código aberto, rodando no seu navegador. PDFs protegidos por senha não são suportados.</div></footer>
+
+<script src="../assets/pdf.min.js"></script>
+<script src="../assets/pdf-lib.min.js"></script>
+<script src="../assets/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb=n=>n>1048576?(n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const base=n=>n.replace(/\.pdf$/i,'');
+pdfjsLib.GlobalWorkerOptions.workerSrc='../assets/pdf.worker.min.js';
+const {PDFDocument,degrees}=PDFLib;
+const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('não carregou '+src));document.head.appendChild(s)});
+
+function download(data,name,type='application/pdf'){
+  const blob=data instanceof Blob?data:new Blob([data],{type});const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+async function readPdf(file){const buf=new Uint8Array(await file.arrayBuffer());const doc=await pdfjsLib.getDocument({data:buf.slice()}).promise;return {file,name:file.name,buf,doc,pages:doc.numPages}}
+async function thumb(doc,n,w=110){const pg=await doc.getPage(n),vp0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w*2/vp0.width});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c}
+function tray(id,multi,text){return `<label class="tray" id="${id}"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 6h20l12 12v38a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="var(--bg)"/><path d="M38 6v12h12"/><path d="M24 40h16M32 32v16"/></svg><b>${multi?'Solte os PDFs aqui':'Solte o PDF aqui'}</b><span>${text}</span><input type="file" accept=".pdf,application/pdf" ${multi?'multiple':''}></label>`}
+function bindTray(id,cb){const t=$(id),inp=t.querySelector('input');
+  ['dragenter','dragover'].forEach(ev=>t.addEventListener(ev,e=>{e.preventDefault();t.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>t.addEventListener(ev,e=>{e.preventDefault();t.classList.remove('over')}));
+  t.addEventListener('drop',e=>cb([...e.dataTransfer.files].filter(f=>/pdf$/i.test(f.name)||f.type==='application/pdf')));
+  inp.addEventListener('change',()=>{cb([...inp.files]);inp.value=''});}
+const progress=(el,txt,p)=>{el.innerHTML=`${esc(txt)}${p!=null?`<div class="bar"><i style="width:${p}%"></i></div>`:''}`};
+async function safeRead(f,st){try{return await readPdf(f)}catch(e){progress(st,/password/i.test(e.name+e.message)?`${f.name} está protegido por senha.`:`Não consegui abrir ${f.name}: ${e.message}`);return null}}
+async function showThumbs(el,doc,max=60,mark){el.innerHTML='';const n=Math.min(doc.numPages,max);
+  for(let i=1;i<=n;i++){const f=document.createElement('figure');f.dataset.p=i;if(mark&&mark.has(i))f.classList.add('sel');f.appendChild(await thumb(doc,i));const cap=document.createElement('figcaption');cap.textContent='Página '+i;f.appendChild(cap);el.appendChild(f)}
+  if(doc.numPages>max){const p=document.createElement('p');p.className='note';p.textContent=`Mostrando ${max} de ${doc.numPages} páginas.`;el.appendChild(p)}}
+
+// ---------- Juntar ----------
+let J=[];
+function vJuntar(){
+  $('app').innerHTML=`<div class="grid"><section>${tray('t',1,'Vários de uma vez. Depois, ajuste a ordem.')}
+    <div class="status" id="st"></div></section>
+    <section class="desk"><div class="files" id="fl"></div><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="go" disabled>Juntar e baixar</button><button class="btn" id="clr" disabled>Limpar</button></div></section></div>`;
+  const draw=async()=>{
+    $('go').disabled=J.length<2;$('clr').disabled=!J.length;
+    if(!J.length){$('fl').innerHTML='<div class="empty">Os PDFs aparecem aqui, na ordem em que serão juntados.</div>';return}
+    $('fl').innerHTML='';
+    for(const [i,f] of J.entries()){const d=document.createElement('div');d.className='file';d.appendChild(f.c||(f.c=await thumb(f.doc,1,52)));
+      d.insertAdjacentHTML('beforeend',`<div class="nm">${i+1}. ${esc(f.name)}<small>${f.pages} página${f.pages>1?'s':''} · ${kb(f.buf.length)}</small></div><div class="mv"><button class="btn sm" data-u="${i}" ${i?'':'disabled'} aria-label="Subir">↑</button><button class="btn sm" data-d="${i}" ${i<J.length-1?'':'disabled'} aria-label="Descer">↓</button><button class="btn sm" data-x="${i}" aria-label="Remover">✕</button></div>`);$('fl').appendChild(d)}
+    const tot=J.reduce((s,f)=>s+f.pages,0);progress($('st'),`${J.length} arquivo${J.length>1?'s':''}, ${tot} páginas no total.${J.length<2?' Solte pelo menos dois.':''}`);
+  };
+  bindTray('t',async fs=>{for(const f of fs){const r=await safeRead(f,$('st'));if(r)J.push(r)}draw()});
+  $('fl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=b.dataset.u,d=b.dataset.d,x=b.dataset.x;
+    if(u!=null){const i=+u;[J[i-1],J[i]]=[J[i],J[i-1]]}else if(d!=null){const i=+d;[J[i+1],J[i]]=[J[i],J[i+1]]}else if(x!=null)J.splice(+x,1);draw()});
+  $('clr').addEventListener('click',()=>{J=[];draw()});
+  $('go').addEventListener('click',async()=>{$('go').disabled=true;try{const out=await PDFDocument.create();
+    for(const [i,f] of J.entries()){progress($('st'),`Juntando ${i+1} de ${J.length}…`,i/J.length*100);const src=await PDFDocument.load(f.buf,{ignoreEncryption:true});(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}
+    const bytes=await out.save();download(bytes,`${base(J[0].name)} (juntado).pdf`);progress($('st'),`Pronto: ${out.getPageCount()} páginas, ${kb(bytes.length)}.`)}
+    catch(e){progress($('st'),'Erro ao juntar: '+e.message)}finally{$('go').disabled=J.length<2}});
+  draw();
+}
+
+// ---------- Dividir ----------
+let S=null;
+function parseRanges(txt,max){const out=[];for(const part of txt.split(/[;,]/).map(s=>s.trim()).filter(Boolean)){const m=/^(\d+)\s*(?:-\s*(\d+|fim))?$/i.exec(part);if(!m)throw new Error(`"${part}" não é um intervalo válido`);
+  const a=+m[1],b=m[2]?(/fim/i.test(m[2])?max:+m[2]):a;if(a<1||b>max||a>b)throw new Error(`"${part}" fora das páginas 1 a ${max}`);out.push([a,b])}if(!out.length)throw new Error('Informe as páginas');return out}
+function vDividir(){
+  $('app').innerHTML=`<div class="grid"><section>${tray('t',0,'Um arquivo por vez.')}
+    <div class="opts"><div class="radio" id="md">
+      <label><input type="radio" name="m" value="each" checked><span>Uma página por arquivo<small>Gera um .zip com todas as páginas separadas.</small></span></label>
+      <label><input type="radio" name="m" value="ranges"><span>Separar por intervalos<small>Cada intervalo vira um PDF. Ex.: 1-3, 4, 5-fim</small></span></label>
+      <label><input type="radio" name="m" value="extract"><span>Extrair páginas num PDF só<small>Ex.: 1, 3, 7-9</small></span></label>
+      <label><input type="radio" name="m" value="rotate"><span>Girar páginas<small>Gira 90° as páginas informadas (ou todas, se deixar vazio).</small></span></label></div>
+      <div id="rg" hidden><div class="lbl">Páginas</div><input type="text" id="rgs" placeholder="1-3, 4, 5-fim"></div>
+      <div><button class="btn pri" id="go" disabled>Gerar e baixar</button></div></div>
+    <div class="status" id="st"></div></section>
+    <section class="desk"><div id="th" class="thumbs"><div class="empty" style="grid-column:1/-1">As páginas aparecem aqui.</div></div></section></div>`;
+  const mode=()=>document.querySelector('input[name=m]:checked').value;
+  $('md').addEventListener('change',()=>{$('rg').hidden=mode()==='each'});
+  bindTray('t',async fs=>{if(!fs[0])return;const r=await safeRead(fs[0],$('st'));if(!r)return;S=r;$('go').disabled=false;progress($('st'),`${S.name}: ${S.pages} páginas.`);showThumbs($('th'),S.doc)});
+  if(S){$('go').disabled=false;progress($('st'),`${S.name}: ${S.pages} páginas.`);showThumbs($('th'),S.doc)}
+  $('go').addEventListener('click',async()=>{if(!S)return;$('go').disabled=true;try{
+    const src=await PDFDocument.load(S.buf,{ignoreEncryption:true}),m=mode(),n=S.pages,nm=base(S.name);
+    const make=async idx=>{const o=await PDFDocument.create();(await o.copyPages(src,idx)).forEach(p=>o.addPage(p));return o.save()};
+    if(m==='each'){const z=new JSZip();for(let i=0;i<n;i++){progress($('st'),`Separando ${i+1} de ${n}…`,i/n*100);z.file(`${nm} - pag ${String(i+1).padStart(String(n).length,'0')}.pdf`,await make([i]))}
+      download(await z.generateAsync({type:'blob'}),`${nm} (paginas).zip`,'application/zip');progress($('st'),`Pronto: ${n} arquivos no .zip.`)}
+    else{const txt=$('rgs').value.trim();
+      if(m==='rotate'){const r=txt?parseRanges(txt,n):[[1,n]];const set=new Set(r.flatMap(([a,b])=>Array.from({length:b-a+1},(_,k)=>a+k-1)));
+        src.getPages().forEach((p,i)=>{if(set.has(i))p.setRotation(degrees((p.getRotation().angle+90)%360))});download(await src.save(),`${nm} (girado).pdf`);progress($('st'),`Pronto: ${set.size} página(s) girada(s).`)}
+      else{const r=parseRanges(txt,n);
+        if(m==='extract'){const idx=r.flatMap(([a,b])=>Array.from({length:b-a+1},(_,k)=>a+k-1));download(await make(idx),`${nm} (paginas ${txt.replace(/\s/g,'')}).pdf`);progress($('st'),`Pronto: ${idx.length} página(s) extraída(s).`)}
+        else if(r.length===1){const [a,b]=r[0];download(await make(Array.from({length:b-a+1},(_,k)=>a+k-1)),`${nm} (${a}-${b}).pdf`);progress($('st'),'Pronto.')}
+        else{const z=new JSZip();for(const [a,b] of r)z.file(`${nm} (${a}-${b}).pdf`,await make(Array.from({length:b-a+1},(_,k)=>a+k-1)));download(await z.generateAsync({type:'blob'}),`${nm} (partes).zip`,'application/zip');progress($('st'),`Pronto: ${r.length} arquivos no .zip.`)}}}
+  }catch(e){progress($('st'),'Não deu certo: '+e.message)}finally{$('go').disabled=!S}});
+}
+
+// ---------- Comprimir ----------
+let C=null;
+function vComprimir(){
+  $('app').innerHTML=`<div class="grid"><section>${tray('t',0,'Um arquivo por vez.')}
+    <div class="opts"><div class="radio" id="md">
+      <label><input type="radio" name="m" value="light" checked><span>Leve, mantém o texto<small>Reorganiza o arquivo. Ganho pequeno, mas o texto continua selecionável.</small></span></label>
+      <label><input type="radio" name="m" value="med"><span>Média, vira imagem (150 dpi)<small>Boa para digitalizados. O texto deixa de ser selecionável.</small></span></label>
+      <label><input type="radio" name="m" value="strong"><span>Forte, vira imagem (96 dpi)<small>Arquivo bem menor, com qualidade de tela. O texto deixa de ser selecionável.</small></span></label></div>
+      <div><button class="btn pri" id="go" disabled>Comprimir e baixar</button></div></div>
+    <div class="status" id="st"></div></section>
+    <section class="desk" id="res"><div class="empty">Solte um PDF para ver o tamanho antes e depois.</div></section></div>`;
+  bindTray('t',async fs=>{if(!fs[0])return;const r=await safeRead(fs[0],$('st'));if(!r)return;C=r;$('go').disabled=false;$('res').innerHTML=`<div class="out"><div class="note">Arquivo original</div><b class="big">${kb(C.buf.length)}</b><div class="note">${esc(C.name)} · ${C.pages} páginas</div></div>`});
+  $('go').addEventListener('click',async()=>{if(!C)return;$('go').disabled=true;const m=document.querySelector('input[name=m]:checked').value;try{
+    let bytes;
+    if(m==='light'){const d=await PDFDocument.load(C.buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true})}
+    else{const dpi=m==='med'?150:96,q=m==='med'?.72:.6,out=await PDFDocument.create();
+      for(let i=1;i<=C.pages;i++){progress($('st'),`Página ${i} de ${C.pages}…`,(i-1)/C.pages*100);const pg=await C.doc.getPage(i),vp1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:dpi/72});
+        const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+        await pg.render({canvasContext:cx,viewport:vp}).promise;const jpg=await new Promise(r=>cv.toBlob(b=>b.arrayBuffer().then(r),'image/jpeg',q));
+        const img=await out.embedJpg(jpg),p=out.addPage([vp1.width,vp1.height]);p.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height})}
+      bytes=await out.save()}
+    const red=1-bytes.length/C.buf.length;
+    $('res').innerHTML=`<div class="out"><div class="note">Antes</div><b class="big">${kb(C.buf.length)}</b></div><div class="out"><div class="note">Depois</div><b class="big">${kb(bytes.length)}</b><div class="note">${red>0?`${Math.round(red*100)}% menor`:'Não ficou menor'}</div></div>
+      ${red<=0.02?`<div class="warn">${m==='light'?'Este PDF já está otimizado. Tente a compressão média, se puder perder o texto selecionável.':'Este PDF já era leve; a versão em imagem não reduziu. Mantenha o original.'}</div>`:''}`;
+    if(red>0.02)download(bytes,`${base(C.name)} (comprimido).pdf`);progress($('st'),red>0.02?'Pronto.':'Nada foi baixado, porque o arquivo não ficou menor.')
+  }catch(e){progress($('st'),'Não deu certo: '+e.message)}finally{$('go').disabled=!C}});
+}
+
+// ---------- Converter ----------
+let V=null;
+const NUM=/^-?R?\$?\s?-?\(?\d{1,3}(\.\d{3})*(,\d+)?\)?%?$|^-?\d+(,\d+)?%?$/;
+const toNum=s=>{const neg=/^\(.*\)$/.test(s)||/^-/.test(s.replace(/^R\$\s?/,''));let t=s.replace(/[R$\s()%-]/g,'').replace(/\./g,'').replace(',','.');const v=parseFloat(t);return isNaN(v)?s:(neg?-v:v)/(s.includes('%')?100:1)};
+async function pageLines(doc,n){
+  const pg=await doc.getPage(n),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1});
+  const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:vp.height-i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));
+  items.sort((a,b)=>a.y-b.y||a.x-b.x);const lines=[];
+  for(const it of items){const L=lines.find(l=>Math.abs(l.y-it.y)<=Math.max(2,it.h*.45));if(L){L.items.push(it)}else lines.push({y:it.y,h:it.h,items:[it]})}
+  for(const l of lines){l.items.sort((a,b)=>a.x-b.x);const cells=[];let cur=null;
+    for(const it of l.items){const gap=cur?it.x-(cur.x+cur.w):0;const sp=Math.max(it.h*.9,4);
+      if(cur&&gap<sp){cur.s+=(gap>it.h*.15?' ':'')+it.s;cur.w=it.x+it.w-cur.x}else{cur={s:it.s,x:it.x,w:it.w};cells.push(cur)}}
+    l.cells=cells.map(c=>({s:c.s.trim(),x:c.x,w:c.w}));l.text=l.cells.map(c=>c.s).join('  ')}
+  return lines.sort((a,b)=>a.y-b.y);
+}
+function vConverter(){
+  $('app').innerHTML=`<div class="grid"><section>${tray('t',0,'PDF com texto (gerado por sistema). Digitalizado? Use a aba OCR.')}
+    <div class="opts"><div class="radio" id="md">
+      <label><input type="radio" name="m" value="xlsx" checked><span>Excel (.xlsx)<small>Cada linha do PDF vira uma linha; os blocos separados por espaço viram colunas. Números no formato brasileiro viram números.</small></span></label>
+      <label><input type="radio" name="m" value="docx"><span>Word (.docx)<small>Texto em parágrafos, uma página do PDF por página. A formatação original não é mantida.</small></span></label>
+      <label><input type="radio" name="m" value="txt"><span>Texto (.txt)</span></label></div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="onesheet" style="width:18px;height:18px;accent-color:var(--blue)"> No Excel, tudo numa aba só (em vez de uma aba por página)</label>
+      <div><button class="btn pri" id="go" disabled>Converter e baixar</button></div></div>
+    <div class="status" id="st"></div></section>
+    <section class="desk" id="res"><div class="empty">Solte um PDF para ver o texto que dá para extrair.</div></section></div>`;
+  bindTray('t',async fs=>{if(!fs[0])return;const r=await safeRead(fs[0],$('st'));if(!r)return;V=r;$('go').disabled=false;
+    const L=await pageLines(V.doc,1),chars=L.reduce((s,l)=>s+l.text.length,0);
+    $('res').innerHTML=`<div class="note">${esc(V.name)} · ${V.pages} páginas · prévia da página 1</div>${chars<20?`<div class="warn">Quase não há texto nesta página: o PDF parece digitalizado. Use a aba <a href="#ocr">Ler digitalizado (OCR)</a>.</div>`:''}<pre>${esc(L.slice(0,40).map(l=>l.text).join('\n'))}</pre>`});
+  $('go').addEventListener('click',async()=>{if(!V)return;$('go').disabled=true;const m=document.querySelector('input[name=m]:checked').value,nm=base(V.name);try{
+    const pages=[];for(let i=1;i<=V.pages;i++){progress($('st'),`Lendo página ${i} de ${V.pages}…`,(i-1)/V.pages*100);pages.push(await pageLines(V.doc,i))}
+    if(m==='txt'){download(pages.map((L,i)=>`--- Página ${i+1} ---\n`+L.map(l=>l.text).join('\n')).join('\n\n'),nm+'.txt','text/plain;charset=utf-8')}
+    else if(m==='xlsx'){await load('../assets/exceljs.min.js');const wb=new ExcelJS.Workbook(),one=$('onesheet').checked;let ws1=one?wb.addWorksheet('PDF'):null;
+      pages.forEach((L,i)=>{const ws=one?ws1:wb.addWorksheet('Página '+(i+1));
+        // colunas: junta as faixas horizontais ocupadas pelas células das linhas com 2+ blocos (títulos e números se sobrepõem)
+        const spans=L.filter(l=>l.cells.length>1).flatMap(l=>l.cells.map(c=>[c.x,c.x+c.w])).sort((a,b)=>a[0]-b[0]);const cols=[];
+        for(const [a,b] of spans){const c=cols[cols.length-1];if(c&&a<=c[1]+3)c[1]=Math.max(c[1],b);else cols.push([a,b])}
+        const colOf=c=>{const m=c.x+c.w/2;let k=cols.findIndex(([a,b])=>m>=a-3&&m<=b+3);if(k<0){k=0;for(let j=0;j<cols.length;j++)if(Math.abs(cols[j][0]-c.x)<Math.abs(cols[k][0]-c.x))k=j}return k};
+        for(const l of L){const row=[];if(one)row.push(i+1);for(const c of l.cells){let k=(cols.length?colOf(c):0)+(one?1:0);while(row[k]!=null)k++;row[k]=NUM.test(c.s)?toNum(c.s):c.s}ws.addRow(row)}
+        if(!one)ws.columns.forEach(c=>c.width=16)});
+      if(one)ws1.columns.forEach((c,i)=>c.width=i?16:6);
+      download(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nm+'.xlsx')}
+    else{progress($('st'),'Montando o Word…');await load('../assets/docx.umd.js');const {Document,Packer,Paragraph,TextRun,PageBreak}=docx;const ch=[];
+      pages.forEach((L,i)=>{let para=[],lastY=null;const flush=()=>{if(para.length)ch.push(new Paragraph({children:[new TextRun(para.join(' '))],spacing:{after:120}}));para=[]};
+        for(const l of L){if(lastY!=null&&l.y-lastY>l.h*1.8)flush();para.push(l.text.replace(/\s{2,}/g,'  '));lastY=l.y}flush();
+        if(i<pages.length-1)ch.push(new Paragraph({children:[new PageBreak()]}))});
+      download(await Packer.toBlob(new Document({sections:[{children:ch}]})),nm+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
+    const tot=pages.reduce((s,L)=>s+L.length,0);progress($('st'),tot?`Pronto: ${tot} linhas de texto em ${V.pages} páginas.`:'O PDF não tem texto para extrair. Use a aba OCR.')
+  }catch(e){progress($('st'),'Não deu certo: '+e.message)}finally{$('go').disabled=!V}});
+}
+
+// ---------- OCR ----------
+let O=null,worker=null,ocrStop=false;
+async function getWorker(st){
+  if(worker)return worker;await load('tess/tesseract.min.js');progress(st,'Preparando o leitor de texto (primeira vez pode demorar)…');
+  worker=await Tesseract.createWorker('por',1,{workerPath:new URL('tess/worker.min.js',location.href).href,corePath:new URL('tess/',location.href).href,langPath:new URL('tess/lang',location.href).href,gzip:true});
+  return worker;
+}
+function vOcr(){
+  $('app').innerHTML=`<div class="grid"><section>${tray('t',0,'PDF digitalizado (foto ou escaneado).')}
+    <div class="opts"><div class="radio" id="md">
+      <label><input type="radio" name="m" value="pdf" checked><span>PDF pesquisável<small>Mesmo visual, com o texto reconhecido por baixo: dá para buscar e copiar.</small></span></label>
+      <label><input type="radio" name="m" value="txt"><span>Só o texto (.txt)</span></label></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="go" disabled>Reconhecer e baixar</button><button class="btn" id="stop" hidden>Parar</button></div></div>
+    <div class="status" id="st"></div><p class="note" style="margin-top:14px">O reconhecimento é feito em português e leva alguns segundos por página. A precisão depende da qualidade da digitalização: confira valores e números importantes.</p></section>
+    <section class="desk" id="res"><div class="empty">Solte um PDF digitalizado.</div></section></div>`;
+  bindTray('t',async fs=>{if(!fs[0])return;const r=await safeRead(fs[0],$('st'));if(!r)return;O=r;$('go').disabled=false;
+    const L=await pageLines(O.doc,1),chars=L.reduce((s,l)=>s+l.text.length,0);
+    $('res').innerHTML=`<div class="note">${esc(O.name)} · ${O.pages} página${O.pages>1?'s':''}</div>${chars>200?'<div class="warn">Este PDF já tem texto selecionável. O OCR não é necessário: use a aba Converter.</div>':''}<div class="thumbs" id="th" style="margin-top:12px"></div><pre id="txt" hidden></pre>`;showThumbs($('th'),O.doc,12)});
+  $('stop').addEventListener('click',()=>{ocrStop=true});
+  $('go').addEventListener('click',async()=>{if(!O)return;$('go').disabled=true;$('stop').hidden=false;ocrStop=false;const m=document.querySelector('input[name=m]:checked').value;try{
+    const w=await getWorker($('st')),out=m==='pdf'?await PDFDocument.create():null,texts=[];
+    for(let i=1;i<=O.pages;i++){if(ocrStop)break;progress($('st'),`Reconhecendo página ${i} de ${O.pages}…`,(i-1)/O.pages*100);
+      const pg=await O.doc.getPage(i),vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:cx,viewport:vp}).promise;
+      const {data}=await w.recognize(cv,{},{text:true,pdf:m==='pdf'});texts.push(data.text);
+      if(out&&data.pdf){const one=await PDFDocument.load(new Uint8Array(data.pdf));const [p]=await out.copyPages(one,[0]);const vp1=pg.getViewport({scale:1});p.scale(vp1.width/p.getWidth(),vp1.height/p.getHeight());out.addPage(p)}
+      $('txt').hidden=false;$('txt').textContent=texts.map((t,k)=>`--- Página ${k+1} ---\n${t}`).join('\n');}
+    const done=texts.length,nm=base(O.name);
+    if(done){if(m==='pdf'&&out)download(await out.save(),`${nm} (pesquisavel).pdf`);else download(texts.map((t,k)=>`--- Página ${k+1} ---\n${t}`).join('\n\n'),nm+' (texto).txt','text/plain;charset=utf-8')}
+    progress($('st'),ocrStop?`Interrompido: ${done} de ${O.pages} páginas reconhecidas${done?' e baixadas':''}.`:`Pronto: ${done} página${done>1?'s':''} reconhecida${done>1?'s':''}.`)
+  }catch(e){progress($('st'),'Não deu certo: '+e.message)}finally{$('go').disabled=!O;$('stop').hidden=true}});
+}
+
+function route(){const v=(location.hash||'#juntar').slice(1),k=['juntar','dividir','comprimir','converter','ocr'].includes(v)?v:'juntar';
+  for(const a of document.querySelectorAll('.tabs a'))a.classList.toggle('on',a.dataset.v===k);
+  ({juntar:vJuntar,dividir:vDividir,comprimir:vComprimir,converter:vConverter,ocr:vOcr})[k]()}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
