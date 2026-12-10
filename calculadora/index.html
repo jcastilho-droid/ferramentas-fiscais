@@ -163,7 +163,7 @@ footer{color:var(--mut);font-size:13px}footer a{color:var(--blue)}
 </div></nav>
 
 <header class="band phead"><div class="wrap">
-  <div class="ph"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12v5M8 16h2M12 16h2"/></svg></span><div><div class="eyebrow">Reforma Tributária · regras oficiais</div><h1>Calculadora CBS e IBS</h1><p class="lede">Cálculo de uma nota no regime regular e no Simples Nacional, com Imposto Seletivo, compra governamental e pedágio, usando as mesmas fórmulas e tabelas da calculadora oficial da Receita Federal.</p></div></div>
+  <div class="ph"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12v5M8 16h2M12 16h2"/></svg></span><div><div class="eyebrow">Reforma Tributária · regras oficiais</div><h1>Calculadora CBS e IBS</h1><p class="lede">Cálculo de uma nota no regime regular e no Simples Nacional, com Imposto Seletivo, compra governamental e pedágio, usando as mesmas fórmulas e tabelas da calculadora oficial da Receita Federal.</p><p style="margin:12px 0 0"><span style="display:inline-block;background:var(--blue-soft);color:var(--blue);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600">Atualizada: CBS de 2027 com referência de 10,5%, aprovada pelo Senado em 9/12/2026</span></p></div></div>
 </div></header>
 
 <main class="band" style="padding-top:8px"><div class="wrap" id="app"><div class="loading">Carregando as tabelas oficiais…</div></div></main>
@@ -206,11 +206,11 @@ const AJ={
   isad:'Alíquota do Imposto Seletivo sobre o valor. Ainda depende de lei ordinária, por isso o valor é só para simular.',
 };
 const L=(txt,k)=>`<label>${txt}<button type="button" class="hq" data-help aria-label="O que é ${esc(txt.replace(/<[^>]+>|\*/g,''))}?">?</button></label><div class="hint" hidden>${esc(AJ[k])}</div>`;
-const FASES=[['2026','Ano de teste','CBS 0,9% e IBS 0,1%, compensáveis com PIS/Cofins'],['2027–2028','CBS cheia','PIS/Cofins extintos, começa o IS; IBS de 0,1%'],['2029–2032','Transição do IBS','ICMS e ISS caem 10% ao ano e o IBS sobe'],['2033','Regime completo','ICMS e ISS extintos']];
+const FASES=[['2026','Ano de teste','CBS 0,9% e IBS 0,1%, compensáveis com PIS/Cofins'],['2027–2028','CBS cheia','CBS de 10,4% em 2027 (referência de 10,5%), fim do PIS/Cofins, começa o IS; IBS de 0,1%'],['2029–2032','Transição do IBS','ICMS e ISS caem 10% ao ano e o IBS sobe'],['2033','Regime completo','ICMS e ISS extintos']];
 function linhaTempo(dt){const y=+String(dt||'').slice(0,4);const k=y<=2026?0:y<=2028?1:y<=2032?2:3;return `<div class="tline" aria-label="Fases da transição">${FASES.map((f,i)=>`<div class="${i===k?'on':''}"><b>${f[0]} · ${f[1]}</b>${f[2]}</div>`).join('')}</div>`}
 let M,DADOS,MUN=[],NCM=null,NBS=[],MUNBYCD={};
 const TAREFAS={
-  nota:{t:'Calcular CBS e IBS de uma nota',d:'Simula quanto de CBS e IBS incide em cada item da nota.',ter:'Data, município, NCM ou NBS, CST, cClassTrib e valor de cada item.',rec:'CBS, IBS estadual e municipal por item, totais e memória de cálculo.',g:'Calcular',ex:'aula de escola de R$ 1.200 em 2027, com redução de 60%'},
+  nota:{t:'Calcular CBS e IBS de uma nota',d:'Simula quanto de CBS e IBS incide em cada item da nota.',ter:'Data, município, NCM ou NBS, CST, cClassTrib e valor de cada item.',rec:'CBS, IBS estadual e municipal por item, totais e memória de cálculo.',g:'Calcular',ex:'aula de escola de R$ 1.200 em 2027, com a CBS de 10,4% e redução de 60%'},
   completa:{t:'Calcular nota com Imposto Seletivo ou venda a órgão público',d:'Mesmo cálculo da nota, com grupos especiais: Imposto Seletivo, compra governamental e tributação regular.',ex:'venda de arroz e cerveja a um órgão estadual',ter:'Os dados da nota e, se for o caso, os dados do IS ou do órgão comprador.',rec:'Tributos por item e totais, com todos os grupos do motor oficial.',g:'Calcular'},
   pedagio:{t:'Calcular CBS e IBS de pedágio',d:'Reparte a base do pedágio entre os municípios de cada trecho.',ter:'Data, CST, cClassTrib, valor e os trechos com estado, município e extensão.',rec:'CBS e IBS de cada trecho e o total, com o rateio dos centavos.',g:'Calcular',ex:'pedágio de R$ 200 em 3 trechos entre SP e RJ'},
   simples:{t:'Calcular CBS e IBS de venda de empresa do Simples',d:'Calcula o IBS e a CBS de cada item com as alíquotas efetivas do Simples. Não calcula o DAS.',ter:'Data (a partir de 2027), regime, atividade, cClassTrib, valor e as alíquotas efetivas do Simples.',rec:'Receita bruta, base, CBS e IBS devidos e pendentes por item.',g:'Simples Nacional',ex:'revenda de R$ 950 no Simples pleno, 2027'},
@@ -241,7 +241,7 @@ window.addEventListener('hashchange',route);
 function home(){
   const grupos={};for(const [k,v] of Object.entries(TAREFAS))(grupos[v.g]=grupos[v.g]||[]).push([k,v]);
   $('app').innerHTML=`<div class="hero2"><div><h2>O que você precisa fazer?</h2><p class="note" style="font-size:15px;margin:6px 0 0">Escolha a tarefa. Cada uma traz um exemplo pronto e explica cada campo: clique no <b class="hq" style="display:inline-grid;place-items:center;cursor:default">?</b> ao lado do nome.</p></div>
-    <div class="how"><h3>Toda conta segue a mesma lógica</h3><div class="chips"><span class="chip">R$ 1.200,00<small>base</small></span><span class="op">×</span><span class="chip">8,80%<small>alíquota</small></span><span class="op">×</span><span class="chip red">(1 − 60%)<small>redução</small></span><span class="op">=</span><span class="chip res">R$ 42,24<small>CBS</small></span></div><p class="note" style="margin:10px 0 0">A classificação tributária define a redução; a data define a alíquota.</p></div></div>
+    <div class="how"><h3>Toda conta segue a mesma lógica</h3><div class="chips"><span class="chip">R$ 1.200,00<small>base</small></span><span class="op">×</span><span class="chip">10,40%<small>alíquota</small></span><span class="op">×</span><span class="chip red">(1 − 60%)<small>redução</small></span><span class="op">=</span><span class="chip res">R$ 49,92<small>CBS</small></span></div><p class="note" style="margin:10px 0 0">A classificação tributária define a redução; a data define a alíquota.</p></div></div>
     ${Object.entries(grupos).map(([g,ts])=>`<div class="grp">${esc(g.toUpperCase())}</div><div class="tasks">${ts.map(([k,v])=>`<a class="task" href="#tarefa=${k}">${ico(k)}<b>${esc(v.t)}</b><span>${esc(v.d)}</span>${v.ex?`<span class="tex"><b>Exemplo:</b> ${esc(v.ex)}</span>`:''}</a>`).join('')}</div>`).join('')}
     <div class="grp">NFS-E E DOCUMENTOS</div><div class="tasks"><a class="task" href="../danfse/">${ico('danfse')}<b>Gerar o PDF (DANFSe) de uma NFS-e</b><span>Transforma o XML da NFS-e nacional no documento auxiliar em PDF. Não emite nem cancela nota.</span></a></div>
     <p class="note" style="margin-top:20px">Precisa consultar tabelas, montar bases de cálculo ou validar XML? <a href="../consultas/" style="color:var(--blue)">Abrir Consultas CBS/IBS →</a></p>`;
@@ -249,9 +249,9 @@ function home(){
 // ---------- estado e exemplos ----------
 const itemVazio=()=>({nat:'nbs',cod:'',base:'',cst:'',cct:'',qtd:'',un:'',cbs:'',ibsuf:'',ibsmun:'',reg:{cst:'',cct:''},is:{on:false,cst:'000',cct:'',base:'',adval:'',adrem:'',qtd:'',un:'',inf:''}});
 const EXEMPLOS={
-  nota:()=>({data:'2027-01-01',uf:'SP',mun:3550308,ente:'',itens:[{...itemVazio(),nat:'nbs',cod:'122011000',base:'1200,00',cst:'200',cct:'200028',cbs:'8,8',ibsuf:'0,05',ibsmun:'0,05'}]}),
-  completa:()=>({data:'2027-01-01',uf:'RS',mun:4314902,ente:'2',itens:[{...itemVazio(),nat:'ncm',cod:'10063011',base:'200,00',cst:'000',cct:'000001',cbs:'8,4',ibsuf:'0,05',ibsmun:'0,05'},
-     {...itemVazio(),nat:'ncm',cod:'22030000',base:'',cst:'000',cct:'000001',cbs:'8,8',ibsuf:'0,05',ibsmun:'0,05',is:{on:true,cst:'000',cct:'000001',base:'100,00',adval:'10',adrem:'',qtd:'',un:'',inf:''}}]}),
+  nota:()=>({data:'2027-01-01',uf:'SP',mun:3550308,ente:'',itens:[{...itemVazio(),nat:'nbs',cod:'122011000',base:'1200,00',cst:'200',cct:'200028',cbs:'10,4',ibsuf:'0,05',ibsmun:'0,05'}]}),
+  completa:()=>({data:'2027-01-01',uf:'RS',mun:4314902,ente:'2',itens:[{...itemVazio(),nat:'ncm',cod:'10063011',base:'200,00',cst:'000',cct:'000001',cbs:'10,4',ibsuf:'0,05',ibsmun:'0,05'},
+     {...itemVazio(),nat:'ncm',cod:'22030000',base:'',cst:'000',cct:'000001',cbs:'10,4',ibsuf:'0,05',ibsmun:'0,05',is:{on:true,cst:'000',cct:'000001',base:'100,00',adval:'10',adrem:'',qtd:'',un:'',inf:''}}]}),
   pedagio:()=>({data:'2026-10-20',cst:'000',cct:'000001',base:'200,00',ufo:'SP',muno:3550308,cbs:'',ibsuf:'',ibsmun:'',trechos:[{uf:'SP',mun:3550308,ext:'10'},{uf:'SP',mun:3509502,ext:'13'},{uf:'RJ',mun:3304557,ext:'10'}]}),
   simples:()=>({data:'2027-03-15',doc:'55',regime:'SN_PLENO',ente:'',itens:[{ativ:'01',cct:'000001',base:'950,00',vis:'50,00',pcbs:'2,75',pibs:'1,25'}]}),
 };
@@ -262,6 +262,8 @@ let T,S;
 
 function tela(t){
   T=t;S=store.get(t)||vazio[t]();ultimo=null;
+  // estados salvos antes da alíquota de 2027 usavam a CBS de teste da Receita (8,8%)
+  if(S.data>='2027-01-01'&&S.data<='2027-12-31'){const m=o=>{if(o&&(o.cbs==='8,8'||o.cbs==='8,4'))Object.assign(o,{cbs:'10,4',ibsuf:'0,05',ibsmun:'0,05'})};m(S);(S.itens||[]).forEach(m)}
   const x=TAREFAS[t];
   $('app').innerHTML=`<a class="back" href="#">← Todas as tarefas</a><h2>${esc(x.t)}</h2>
     <div class="intro"><div><b>PARA QUE SERVE</b>${esc(x.d)}</div><div><b>TENHA EM MÃOS</b>${esc(x.ter)}</div><div><b>VOCÊ RECEBE</b>${esc(x.rec)}</div></div>
@@ -276,7 +278,14 @@ function tela(t){
 function ufSelect(name,val){return `<select data-k="${name}"><option value="">Selecione o estado</option>${Object.entries(DADOS.ufs).filter(([s])=>s!=='EX').sort((a,b)=>a[1].nome.localeCompare(b[1].nome)).map(([s,u])=>`<option value="${s}" ${s===val?'selected':''}>${esc(tit(u.nome))} (${s})</option>`).join('')}</select>`}
 function munBusca(name,uf,cd){const m=cd&&MUNBYCD[cd];return `<div class="busca"><input data-busca="mun" data-uf="${uf||''}" data-k="${name}" placeholder="${uf?'Digite o nome do município ou o código IBGE':'Escolha o estado primeiro'}" value="${m?esc(m[2]):''}" ${uf?'':'disabled'} autocomplete="off"></div>${m?`<div class="sel">Código IBGE ${m[0]}</div>`:''}`}
 const sim=()=>S.data>='2027-01-01';
+// CBS de 2027: alíquota de referência de 10,5% aprovada pelo Senado em 9/12/2026 (PRS 76/2026), menos 0,1 ponto em 2027 e 2028 por causa do IBS de teste (0,05% + 0,05%).
+const A27={cbs:'10,4',ibsuf:'0,05',ibsmun:'0,05'};
+const ano27=()=>S.data>='2027-01-01'&&S.data<='2027-12-31';
+const eh27=o=>o&&num(o.cbs)===num(A27.cbs)&&num(o.ibsuf)===num(A27.ibsuf)&&num(o.ibsmun)===num(A27.ibsmun);
+function preencher27(){if(!ano27())return;const f=o=>{if(!o.cbs&&!o.ibsuf&&!o.ibsmun)Object.assign(o,A27)};if(T==='pedagio')f(S);else if(T!=='simples')S.itens.forEach(f)}
+const oficial27=()=>ano27()&&(T==='pedagio'?eh27(S):S.itens.every(eh27));
 function desenhar(){
+  preencher27();
   const f=$('form');
   if(T==='pedagio')f.innerHTML=formPedagio();
   else if(T==='simples')f.innerHTML=formSimples();
@@ -289,8 +298,8 @@ function formNota(){
     <div class="row"><div class="f">${L('Data do fato gerador','data')}<input type="date" data-k="data" value="${esc(S.data)}"></div><div class="f"><label>Estado (UF)</label>${ufSelect('uf',S.uf)}</div></div>
     ${linhaTempo(S.data)}
     <div class="f">${L('Município *','mun')}${munBusca('mun',S.uf,S.mun)}</div>
-    ${comp?`<div class="f">${L('Compra governamental','ente')}<select data-k="ente">${ENTES.map(([v,l])=>`<option value="${v}" ${String(S.ente||'')===v?'selected':''}>${l}</option>`).join('')}</select><small>Órgão público comprador (tpEnteGov). A partir de 2027 a alíquota é redistribuída entre os entes, como no motor oficial.</small></div>`:''}
-    ${sim()?`<div class="warnbox">De 2027 em diante, você informa as alíquotas. A Receita ainda não publica alíquotas oficiais para essas datas, então o cálculo pede a CBS, o IBS estadual e o IBS municipal de cada item, e o resultado é uma simulação. O exemplo de testes da Receita usa CBS 8,8%, IBS estadual 0,05% e IBS municipal 0,05%. <button type="button" class="btn link" id="fillAliq">Preencher todos os itens com esses valores</button></div>`:''}
+    ${comp?`<div class="f">${L('Compra governamental','ente')}<select data-k="ente">${ENTES.map(([v,l])=>`<option value="${v}" ${String(S.ente||'')===v?'selected':''}>${l}</option>`).join('')}</select><small>Órgão público comprador (tpEnteGov). A partir de 2027 a alíquota é redistribuída entre os entes, como no motor oficial.</small>${S.ente&&sim()?'<small style="color:var(--warn)">O redutor de 39,6% da CBS nas compras públicas, aprovado pelo Senado para 2027, ainda não está na base oficial da Receita (lá o redutor está zerado). O cálculo segue a base oficial até ela ser atualizada.</small>':''}</div>`:''}
+    ${ano27()?`<div class="warnbox" style="background:var(--blue-soft);color:var(--ink)"><b>Alíquotas de 2027 já preenchidas.</b> CBS de 10,4%: é a alíquota de referência de 10,5% aprovada pelo Senado em 9/12/2026, menos 0,1 ponto porque em 2027 o IBS de teste é cobrado (0,05% estadual e 0,05% municipal). Você pode alterar os valores de cada item.</div>`:sim()?`<div class="warnbox">Para 2028 em diante ainda não há alíquota de referência: o Senado fixa uma por ano. Informe as alíquotas de cada item e o resultado será uma simulação. <button type="button" class="btn link" id="fillAliq">Usar as de 2027 (CBS 10,4%, IBS 0,05% + 0,05%)</button></div>`:''}
   </div>
   <div class="card" id="card-it"><h3>2. Itens</h3>${S.itens.map((it,i)=>formItem(it,i,comp)).join('')}
     <div class="acts"><button type="button" class="btn" id="addItem" ${S.itens.length>=20?'disabled':''}>+ Adicionar item</button><button type="submit" class="btn pri">Calcular CBS e IBS</button></div>
@@ -327,7 +336,7 @@ function formPedagio(){
     <div class="row"><div class="f">${L('Data de emissão','data')}<input type="date" data-k="data" value="${esc(S.data)}"></div><div class="f">${L('Base de cálculo (R$)','base')}<input data-k="base" inputmode="decimal" value="${esc(S.base)}" placeholder="200,00"></div></div>
     <div class="row"><div class="f"><label>CST</label><select data-k="cst">${M.cstsDisponiveis(2,S.data).map(c=>`<option value="${c.cd}" ${c.cd===S.cst?'selected':''}>${c.cd} - ${esc(c.desc)}</option>`).join('')}</select></div><div class="f"><label>cClassTrib</label><div class="busca"><input data-busca="cctped" data-k="cct" value="${esc(S.cct)}" autocomplete="off"></div></div></div>
     <div class="row"><div class="f"><label>Estado de origem</label>${ufSelect('ufo',S.ufo)}</div><div class="f"><label>Município de origem</label>${munBusca('muno',S.ufo,S.muno)}</div></div>
-    ${sim()?`<div class="warnbox">De 2027 em diante, informe as alíquotas (simulação).</div><div class="row"><div class="f"><label>CBS (%)</label><input data-k="cbs" value="${esc(S.cbs)}"></div><div class="f"><label>IBS estadual (%)</label><input data-k="ibsuf" value="${esc(S.ibsuf)}"></div><div class="f"><label>IBS municipal (%)</label><input data-k="ibsmun" value="${esc(S.ibsmun)}"></div></div>`:''}
+    ${ano27()?`<div class="warnbox" style="background:var(--blue-soft);color:var(--ink)"><b>Alíquotas de 2027 já preenchidas.</b> CBS de 10,4%: é a alíquota de referência de 10,5% aprovada pelo Senado em 9/12/2026, menos 0,1 ponto porque em 2027 o IBS de teste é cobrado (0,05% estadual e 0,05% municipal). Você pode alterar os valores.</div>`:sim()?`<div class="warnbox">Para 2028 em diante ainda não há alíquota de referência: informe as alíquotas (simulação).</div>`:''}${sim()?`<div class="row"><div class="f"><label>CBS (%)</label><input data-k="cbs" value="${esc(S.cbs)}"></div><div class="f"><label>IBS estadual (%)</label><input data-k="ibsuf" value="${esc(S.ibsuf)}"></div><div class="f"><label>IBS municipal (%)</label><input data-k="ibsmun" value="${esc(S.ibsmun)}"></div></div>`:''}
   </div>
   <div class="card" id="card-it"><h3>2. Trechos</h3>${S.trechos.map((t,i)=>`<div class="sub" data-t="${i}" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>Trecho ${i+1}</b>${S.trechos.length>1?`<button type="button" class="btn sm" data-rmt="${i}">Remover</button>`:''}</div>
     <div class="row"><div class="f" style="flex:0 1 200px"><label>Estado</label>${ufSelect('tuf',t.uf)}</div><div class="f"><label>Município</label>${munBusca('tmun',t.uf,t.mun)}</div><div class="f" style="flex:0 1 140px">${L('Extensão (km)','km')}<input data-tk="ext" inputmode="decimal" value="${esc(t.ext)}"></div></div></div>`).join('')}
@@ -421,7 +430,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(b.dataset.rmt!=null){S.trechos.splice(+b.dataset.rmt,1);desenhar()}
   else if(b.id==='addItem'){S.itens.push(T==='simples'?{ativ:'',cct:'000001',base:'',vis:'',pcbs:'',pibs:''}:itemVazio());desenhar()}
   else if(b.id==='addTrecho'){S.trechos.push({uf:'',mun:null,ext:''});desenhar()}
-  else if(b.id==='fillAliq'){S.itens.forEach(it=>{it.cbs='8,8';it.ibsuf='0,05';it.ibsmun='0,05'});desenhar()}
+  else if(b.id==='fillAliq'){S.itens.forEach(it=>Object.assign(it,A27));desenhar()}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='form')return;e.preventDefault();calcular()});
 
@@ -473,7 +482,7 @@ function conta(nome,cor,base,g,pAliq,v){
   return h+'</div>'}
 function resNota(r){
   const ok=r.itens.filter(i=>i.ok),err=r.itens.filter(i=>!i.ok),t=r.total;
-  let h=`<h3 style="margin-bottom:2px">${r.simulacao?'Resultado simulado':'Resultado'}</h3><p class="note" style="margin:0">${ok.length} de ${r.itens.length} ${r.itens.length>1?'itens calculados':'item calculado'}${r.simulacao?' · com as alíquotas que você informou, sem valor oficial':''}.</p>`;
+  let h=`<h3 style="margin-bottom:2px">${r.simulacao&&!oficial27()?'Resultado simulado':'Resultado'}</h3><p class="note" style="margin:0">${ok.length} de ${r.itens.length} ${r.itens.length>1?'itens calculados':'item calculado'}${r.simulacao?(oficial27()?' · com a alíquota de referência da CBS de 2027 aprovada pelo Senado':' · com as alíquotas que você informou, sem valor oficial'):''}.</p>`;
   if(err.length)h+=err.map(i=>`<div class="errbox" style="margin-top:10px"><b>Item ${i.numero}:</b> ${esc(i.erro)}</div>`).join('');
   if(ok.length){
     const base=nn(t.vBCIBSCBS),tot=nn(t.vTotal);
@@ -495,7 +504,7 @@ function resNota(r){
 function resPedagio(r){
   const nm=cd=>MUNBYCD[cd]?.[2]||cd,sum=t=>nn(t.cbs.tributoCalculado)+nn(t.ibsEstadual.tributoCalculado)+nn(t.ibsMunicipal.tributoCalculado);
   const tot=nn(r.total.cbs)+nn(r.total.ibsEstadual)+nn(r.total.ibsMunicipal);
-  return `<h3 style="margin-bottom:2px">${r.simulacao?'Resultado simulado':'Resultado'}</h3><p class="note" style="margin:0">Base de ${brl(r.baseCalculo)} repartida pelos ${new D(r.extensaoTotal).toNumber().toLocaleString('pt-BR')} km do percurso.</p>
+  return `<h3 style="margin-bottom:2px">${r.simulacao&&!oficial27()?'Resultado simulado':'Resultado'}</h3><p class="note" style="margin:0">Base de ${brl(r.baseCalculo)} repartida pelos ${new D(r.extensaoTotal).toNumber().toLocaleString('pt-BR')} km do percurso.</p>
     <div class="hero-res"><div class="lbl">Total de CBS + IBS</div><div class="big">${brl(tot)}</div>
     ${barra([{l:'CBS',v:nn(r.total.cbs),c:'var(--c-cbs)'},{l:'IBS estadual',v:nn(r.total.ibsEstadual),c:'var(--c-uf)'},{l:'IBS municipal',v:nn(r.total.ibsMunicipal),c:'var(--c-mun)'}])}</div>
     <div class="lbl" style="margin-top:16px;font-size:14px;font-weight:600">O percurso, em escala</div>
