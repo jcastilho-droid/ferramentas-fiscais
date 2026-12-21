@@ -188,6 +188,10 @@ async function load(){
     const get=n=>fetch(DADOS+n+'.json').then(r=>{if(!r.ok)throw new Error(n+': HTTP '+r.status);return r.json()});
     const [meta,classes,ncm,nbs,tipi]=await Promise.all(['meta','classes','ncm','nbs','tipi'].map(get));
     D={meta,classes,ncm,nbs,tipi:tipi.aliquotas||{}};
+    // CBS de 2027: referência de 10,5% aprovada pelo Senado em 9/12/2026, menos 0,1 ponto em 2027 por causa do IBS de teste (0,05% + 0,05%).
+    // Entra só enquanto a base oficial não trouxer 2027, e é a mesma usada na Calculadora.
+    const R=meta.aliquotasReferencia||(meta.aliquotasReferencia=[]);
+    if(!R.some(a=>a.inicio<='2027-12-31'&&(!a.fim||a.fim>='2027-01-01')))R.push({tributo:'CBS',valor:10.4,inicio:'2027-01-01',fim:'2027-12-31',senado:1},{tributo:'IBSUF',valor:0.05,inicio:'2027-01-01',fim:'2027-12-31',senado:1},{tributo:'IBSMun',valor:0.05,inicio:'2027-01-01',fim:'2027-12-31',senado:1});
     D.ncmFull=Object.keys(ncm).filter(k=>k.length===8);D.nbsFull=Object.keys(nbs).filter(k=>k.length===9);
     $('meta').innerHTML=`Base oficial ${esc(meta.versaoBase)} de ${esc(br(meta.dataVersaoBase))} · tabelas conferidas em ${esc(br(meta.ultimaVerificacao||meta.dataAtualizacao))} · data de referência <input type="date" id="dt" value="${data}" style="width:auto;min-height:32px;padding:0 8px;font-size:14px">`;
     $('dt').addEventListener('change',e=>{data=e.target.value||hoje();route()});
@@ -209,7 +213,7 @@ function rateBlock(c){
   const e=efetivas(c,data);if(e.some(x=>x==null))return '<p class="note">Não há alíquota de referência oficial para a data escolhida.</p>';
   const nomes=[['CBS','CBS'],['IBSUF','IBS estadual'],['IBSMun','IBS municipal']];
   return `<div class="rate">${nomes.map(([s,n],i)=>`<div><span>${n}</span><b>${pct(e[i])}</b><small>referência ${pct(ref(s,data))}${c.reducao[i]?` − ${c.reducao[i]}%`:''}</small></div>`).join('')}</div>
-  <p class="note">Alíquotas de referência vigentes em ${esc(br(data))}${c.aliquotaZero?', zeradas por esta classificação':''}${c.diferimento?'. Com diferimento: o valor é calculado mas fica diferido':''}.</p>`;
+  <p class="note">Alíquotas de referência vigentes em ${esc(br(data))}${data>='2027-01-01'&&data<='2027-12-31'?' (CBS de 10,4%: referência de 10,5% aprovada pelo Senado em 9/12/2026, menos 0,1 ponto porque em 2027 o IBS de teste é cobrado)':''}${c.aliquotaZero?', zeradas por esta classificação':''}${c.diferimento?'. Com diferimento: o valor é calculado mas fica diferido':''}.</p>`;
 }
 function vCls(){
   const s=st.cls,csts=[...new Set(D.classes.map(c=>c.cst))].sort();
