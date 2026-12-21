@@ -34,3 +34,35 @@ body{transition:background-color .2s,color .2s}
 .btn.pri{box-shadow:0 8px 18px -10px var(--blue)}
 .btn.pri:hover{filter:brightness(1.08)}
 @media(prefers-reduced-motion:reduce){body,.tray{transition:none}.tray:hover{transform:none}}
+
+/* Menu do topo (montado pelo visual.js) */
+:root{--ac-lc214:light-dark(#00663c,#6fd3a0);--ac-vigia:light-dark(#9a5b00,#f4b54a)}
+.topnav .wrap{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-height:64px}
+.topnav .brand{display:inline-flex;align-items:center;gap:10px;margin-right:0;white-space:nowrap}
+.bmark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.bmark svg{width:18px;height:18px}
+.crumb{color:var(--mut);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;border-left:1px solid var(--line)}
+.navr{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.menu{position:relative}
+.menubtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px 'Public Sans',system-ui,sans-serif;cursor:pointer}
+.menubtn svg{width:17px;height:17px}.menubtn .chev{width:15px;height:15px;transition:transform .15s}
+.menubtn:hover,.menubtn[aria-expanded=true]{border-color:var(--ink)}
+.menubtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.mpanel{position:absolute;right:0;top:calc(100% + 10px);width:min(600px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.35);padding:10px;z-index:40}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.mi{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:11px;text-decoration:none;color:var(--ink)}
+.mi:hover,.mi:focus-visible{background:var(--soft);outline:none}
+.mi.on{background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.mic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 14%,var(--bg));color:var(--c)}
+.mic svg{width:19px;height:19px}
+.mi b{display:block;font-size:14px;line-height:1.3}
+.mi small{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+.mi.on small{color:var(--c);font-weight:600}
+.mall{display:block;text-align:right;font-size:13px;font-weight:600;color:var(--mut);text-decoration:none;padding:8px 10px 2px;border-top:1px solid var(--line);margin-top:6px}
+.mall:hover{color:var(--ink)}
+.temabtn{width:38px;height:38px;padding:0;justify-content:center;border-radius:50%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.crumb{display:none}.mpanel{position:fixed;left:12px;right:12px;top:70px;width:auto;max-height:calc(100vh - 90px);overflow:auto}.mgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.btxt{display:none}}
+.credit{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.credit b{color:var(--ink);font-weight:600}

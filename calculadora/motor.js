@@ -1,4 +1,5 @@
 /*
+ * Desenvolvido por Jonathan Castilho (github.com/jcastilho-droid). Para copiar ou reutilizar, peça permissão ao autor.
  * Motor de cálculo de CBS, IBS e Imposto Seletivo que roda no navegador.
  * Reproduz as regras da Calculadora de Tributos da Receita Federal
  * (github.com/ReceitaFederal/calculadora-rtc-regime-regular e calculadora-rtc-simples-nacional,
