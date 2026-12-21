@@ -37,7 +37,6 @@
   var T=window.FF_FERRAMENTAS||[
     ['calc','calculadora/','Calculadora CBS/IBS','Nota, Imposto Seletivo, pedágio e Simples','var(--ac-calc)'],
     ['consultas','consultas/','Consultas CBS/IBS','cClassTrib, CST, NCM, NBS e XML','var(--ac-consultas)'],
-    ['lc214','lc214/','Consulta LC 214','A lei da reforma por assunto, artigo ou NCM','var(--ac-lc214)'],
     ['danfse','danfse/','Gerador de DANFSe','XML da NFS-e para PDF','var(--ac-danfse)'],
     ['xml','xml-fiscal/','XML Fiscal','NF-e, NFC-e e NFS-e para Excel','var(--ac-xml)'],
     ['cnpj','cnpj/','Busca CNPJ','Fichas de CNPJ em lote','var(--ac-cnpj)'],

@@ -12,7 +12,6 @@ Site: https://jcastilho-droid.github.io/ferramentas-fiscais/
 | Busca CNPJ | `cnpj/` | Consulta em lote via BrasilAPI (com CNPJ.ws de reserva) e exportação para Excel |
 | Tudo em PDF | `pdf/` | Juntar, dividir, girar, comprimir, converter para Excel/Word/texto e OCR em português |
 | Calculadora CBS/IBS | `calculadora/` | Nota (regime regular), nota com Imposto Seletivo e compra governamental, pedágio e Simples Nacional. Motor em JavaScript (`calculadora/motor.js`) que reproduz as regras e o arredondamento da calculadora oficial da Receita |
-| Consulta LC 214/2025 | `lc214/` | Busca na LC 214/2025 por assunto, artigo, NCM ou anexo (texto do Planalto de 06/12/2026) e download da skill `lc214-ibs-cbs` para o Claude |
 
 ## Componentes de terceiros
 
